@@ -4,7 +4,7 @@ import 'package:cached_network_image/cached_network_image.dart';
 import 'package:flutter/material.dart';
 import '../models/post.dart';
 import '../screens/article_screen.dart';
-import '../screens/comments_screen.dart';
+import 'comment_count.dart';
 
 // Photos posted by users are saved inside the post (data:image/...;base64,...).
 // Decode each one only once.
@@ -167,15 +167,7 @@ class PostCard extends StatelessWidget {
                 children: [
                   _action(Icons.favorite_border, '${post.likes}'),
                   const SizedBox(width: 16),
-                  GestureDetector(
-                    onTap: () {
-                      Navigator.push(
-                        context,
-                        MaterialPageRoute(builder: (_) => CommentsScreen(post: post)),
-                      );
-                    },
-                    child: _action(Icons.chat_bubble_outline, '${post.commentsCount}'),
-                  ),
+                  CommentCount(post: post),
                   const Spacer(),
                   if (post.isUserPost)
                     Container(
