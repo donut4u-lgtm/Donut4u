@@ -21,6 +21,9 @@ class DataService {
   /// Short reason of the last failure, or null when the last action worked.
   String? lastError;
 
+  /// Reason the last comment download failed, or null.
+  String? fetchError;
+
   bool get isReady => _ready;
 
   Future<void> initialize() async {
@@ -144,6 +147,7 @@ class DataService {
   }
 
   Future<List<Comment>> fetchComments(String postId) async {
+    fetchError = null;
     if (_ready) {
       try {
         final snap = await FirebaseFirestore.instance
@@ -157,6 +161,7 @@ class DataService {
         return [...remote, ...(_localComments[postId] ?? [])];
       } catch (e) {
         debugPrint('Firestore fetch comments error: $e');
+        fetchError = _why(e);
       }
     }
     return List.from(_localComments[postId] ?? []);
