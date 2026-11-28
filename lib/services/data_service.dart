@@ -26,6 +26,40 @@ class DataService {
 
   bool get isReady => _ready;
 
+  // ---------- COMMENT COUNTS (shown on cards) ----------
+  final Map<String, int> _counts = {};
+  final Set<String> _countLoading = {};
+
+  /// Changes every time a count changes, so cards can redraw.
+  final ValueNotifier<int> countsVersion = ValueNotifier<int>(0);
+
+  int? commentCountOf(String postId) => _counts[postId];
+
+  void _setCount(String postId, int n) {
+    if (_counts[postId] == n) return;
+    _counts[postId] = n;
+    countsVersion.value++;
+  }
+
+  /// Asks Firestore how many comments a post has (cheap).
+  Future<void> loadCommentCount(String postId) async {
+    if (!_ready || _counts.containsKey(postId) || _countLoading.contains(postId)) return;
+    _countLoading.add(postId);
+    try {
+      final agg = await FirebaseFirestore.instance
+          .collection('posts')
+          .doc(postId)
+          .collection('comments')
+          .count()
+          .get()
+          .timeout(const Duration(seconds: 10));
+      _setCount(postId, agg.count ?? 0);
+    } catch (_) {
+    } finally {
+      _countLoading.remove(postId);
+    }
+  }
+
   Future<void> initialize() async {
     try {
       if (Firebase.apps.isNotEmpty) {
@@ -128,6 +162,7 @@ class DataService {
             .doc(comment.id)
             .set(comment.toMap())
             .timeout(const Duration(seconds: 15));
+        _setCount(comment.postId, (_counts[comment.postId] ?? 0) + 1);
       } catch (e) {
         debugPrint('Firestore add comment error: $e');
         lastError = _why(e);
@@ -158,6 +193,7 @@ class DataService {
             .get()
             .timeout(const Duration(seconds: 15));
         final remote = snap.docs.map((d) => Comment.fromMap(d.data())).toList();
+        _setCount(postId, remote.length);
         return [...remote, ...(_localComments[postId] ?? [])];
       } catch (e) {
         debugPrint('Firestore fetch comments error: $e');
