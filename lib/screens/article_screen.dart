@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:webview_flutter/webview_flutter.dart';
 import '../models/post.dart';
+import '../widgets/comment_count.dart';
 
 /// Shows an article inside the app (no Chrome, no leaving donut4u).
 class ArticleScreen extends StatefulWidget {
@@ -73,7 +74,7 @@ class _ArticleScreenState extends State<ArticleScreen> {
           ),
           actions: [
             IconButton(
-              tooltip: 'Isara',
+              tooltip: 'Close',
               icon: const Icon(Icons.close),
               onPressed: () => Navigator.of(context).pop(),
             ),
@@ -84,6 +85,17 @@ class _ArticleScreenState extends State<ArticleScreen> {
             if (_progress < 100)
               LinearProgressIndicator(value: _progress == 0 ? null : _progress / 100),
             Expanded(child: WebViewWidget(controller: _controller)),
+            SafeArea(
+              top: false,
+              child: Container(
+                width: double.infinity,
+                decoration: BoxDecoration(
+                  color: Theme.of(context).colorScheme.surface,
+                  border: Border(top: BorderSide(color: Colors.grey.shade300)),
+                ),
+                child: Center(child: CommentCount(post: post, bigButton: true)),
+              ),
+            ),
           ],
         ),
       ),
