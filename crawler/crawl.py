@@ -13,6 +13,7 @@ import json
 import os
 import re
 import sys
+import time
 import urllib.parse
 import urllib.request
 from concurrent.futures import ThreadPoolExecutor
@@ -23,7 +24,10 @@ UA = ('Mozilla/5.0 (Linux; Android 13; Pixel 7) AppleWebKit/537.36 '
 NOW = dt.datetime.now(dt.timezone.utc)
 MAX_AGE_HOURS = 48
 PER_TOPIC = 40
-CANDIDATES_PER_TOPIC = 80
+CANDIDATES_PER_TOPIC = 60
+VIDEO_MAX_AGE_HOURS = 24 * 7
+START = time.time()
+BUDGET_SECONDS = 8 * 60          # stop opening pages after 8 minutes, then save
 
 # ---------------------------------------------------------------------------
 # Each topic bot: its own searches (the internet), site feeds, YouTube channels
@@ -36,6 +40,7 @@ TOPICS = {
                     'netizens reaction OR kumalat OR pinag-usapan Pilipinas',
                     'trending sa social media Philippines today'],
         'feeds': [('Rappler', 'https://www.rappler.com/feed/'), ('GMA News', 'https://data.gmanetwork.com/gno/rss/news/feed.xml'), ('Inquirer Lifestyle', 'https://lifestyle.inquirer.net/feed')],
+        'ytq': ['viral pinoy', 'viral video philippines'],
         'channels': [('KMJS', '@KMJS'), ('Rappler', '@rapplerdotcom')],
     },
     'haha': {
@@ -47,6 +52,7 @@ TOPICS = {
                     'hugot funny OR joke OR pick-up lines Pinoy'],
         'feeds': [('Inquirer Lifestyle', 'https://lifestyle.inquirer.net/feed'), ('Rappler', 'https://www.rappler.com/feed/')],
         'strict': ['Inquirer Lifestyle', 'Rappler'],
+        'ytq': ['funny pinoy', 'nakakatawa pinoy', 'pinoy comedy skit', 'pinoy prank', 'funny filipino stories'],
         'channels': [('Vice Ganda', '@ViceGandaOfficial'), ('Bubble Gang', '@BubbleGang'),
                      ('Eat Bulaga', '@eatbulaga'), ('Its Showtime', '@ABSCBNsShowtime')],
         'must': r'(haha|tawa|tuwa|funny|meme|prank|joke|biro|kalokohan|comed|hilarious|kwela|hugot|bloopers?|fail|silly|banat|comic)',
@@ -56,6 +62,7 @@ TOPICS = {
         'name': 'Bago',
         'queries': ['bagong labas OR breaking OR latest Pilipinas'],
         'feeds': [('Inquirer', 'https://newsinfo.inquirer.net/feed'), ('GMA News', 'https://data.gmanetwork.com/gno/rss/news/feed.xml'), ('Philstar', 'https://www.philstar.com/rss/headlines'), ('Rappler', 'https://www.rappler.com/feed/')],
+        'ytq': [],
         'channels': [],
     },
     'uso': {
@@ -65,6 +72,7 @@ TOPICS = {
                     'bagong uso OR kinagigiliwan OR sikat ngayon Pilipinas',
                     'TikTok trend OR Facebook trend Philippines'],
         'feeds': [('Inquirer Lifestyle', 'https://lifestyle.inquirer.net/feed'), ('Rappler', 'https://www.rappler.com/feed/'), ('Philstar Lifestyle', 'https://www.philstar.com/rss/lifestyle')],
+        'ytq': ['trending pinoy', 'pinoy trend challenge'],
         'channels': [('Mashable', '@mashable'), ('BuzzFeed Video', '@buzzfeedvideo')],
     },
     'balita': {
@@ -76,6 +84,7 @@ TOPICS = {
         'feeds': [('Inquirer', 'https://newsinfo.inquirer.net/feed'),
                   ('GMA News', 'https://data.gmanetwork.com/gno/rss/news/feed.xml'),
                   ('Philstar', 'https://www.philstar.com/rss/headlines')],
+        'ytq': [],
         'channels': [('ABS-CBN News', 'UCE2606prvXQc_noEqKxVJXA'),
                      ('TV5 News', '@tv5newsph'),
                      ('GMA Integrated News', '@gmanews'),
@@ -88,6 +97,7 @@ TOPICS = {
                     'tsismis OR issue OR break-up OR engaged artista',
                     'showbiz news Philippines'],
         'feeds': [('GMA Showbiz', 'https://data.gmanetwork.com/gno/rss/showbiz/feed.xml')],
+        'ytq': ['showbiz chika pinoy', 'celebrity pinoy interview'],
         'channels': [('GMA Public Affairs', '@gmapublicaffairs'), ('PEP.ph', '@pepph')],
         'must': r'(showbiz|chika|celebrity|artista|loveteam|actor|actress|singer|influencer|vlogger|tsismis|kapamilya|kapuso|idol|star|pageant|miss universe|issue)',
     },
@@ -99,6 +109,7 @@ TOPICS = {
                     'food trend OR new restaurant Manila OR Cebu OR Davao'],
         'feeds': [('Inquirer Lifestyle', 'https://lifestyle.inquirer.net/feed'), ('Philstar Lifestyle', 'https://www.philstar.com/rss/lifestyle')],
         'strict': ['Inquirer Lifestyle', 'Philstar Lifestyle'],
+        'ytq': ['pinoy food', 'filipino street food', 'pinoy recipe'],
         'channels': [('Panlasang Pinoy', '@panlasangpinoy'), ('Ninong Ry', '@NinongRy'),
                      ('Kawaling Pinoy', '@KawalingPinoy'), ('Tastemade', '@tastemade')],
         'must': r'(food|pagkain|recipe|ulam|luto|lutuin|kain|restaurant|kainan|cafe|kape|dessert|meryenda|adobo|sinigang|lechon|pizza|burger|noodles|cook|chef|bake|street food|snack|menu)',
@@ -111,6 +122,7 @@ TOPICS = {
                     'music video OR new song OR album Pinoy'],
         'feeds': [('Philstar Entertainment', 'https://www.philstar.com/rss/entertainment'),
                   ('Inquirer Entertainment', 'https://entertainment.inquirer.net/feed')],
+        'ytq': ['opm new song', 'pinoy movie trailer'],
         'channels': [('ABS-CBN Entertainment', '@ABSCBNEntertainment'),
                      ('GMA Network', '@gmanetwork')],
         'must': r'(movie|pelikula|film|teleserye|series|opm|concert|k-?pop|netflix|album|song|kanta|music|trailer|drama|show|festival|entertainment|anime|cinema|singer|band)',
@@ -123,6 +135,7 @@ TOPICS = {
         'feeds': [('Inquirer Sports', 'https://sports.inquirer.net/feed'),
                   ('GMA Sports', 'https://data.gmanetwork.com/gno/rss/sports/feed.xml'),
                   ('Philstar Sports', 'https://www.philstar.com/rss/sports')],
+        'ytq': ['pba highlights', 'gilas pilipinas', 'pinoy volleyball highlights'],
         'channels': [('NBA', '@NBA'), ('ONE Championship', '@onechampionship'),
                      ('FIBA', '@fiba'), ('Premier League', '@premierleague'),
                      ('UFC', '@ufc')],
@@ -136,6 +149,7 @@ TOPICS = {
                     'new phone OR laptop OR game release Philippines'],
         'feeds': [('GMA SciTech', 'https://data.gmanetwork.com/gno/rss/scitech/feed.xml'),
                   ('Inquirer Technology', 'https://technology.inquirer.net/feed')],
+        'ytq': ['tech news philippines', 'smartphone review philippines'],
         'channels': [('MKBHD', '@mkbhd'), ('Mrwhosetheboss', '@mrwhosetheboss'),
                      ('The Verge', '@verge')],
         'must': r'(tech|gadget|phone|smartphone|app\b|ai\b|android|iphone|laptop|gaming|game|software|internet|gcash|maya|globe|smart|robot|chip|cyber|digital|online|samsung|apple|google|meta)',
@@ -148,6 +162,7 @@ TOPICS = {
                     'proposal OR wedding OR anniversary viral Pilipinas'],
         'feeds': [('Philstar Lifestyle', 'https://www.philstar.com/rss/lifestyle'),
                   ('GMA Lifestyle', 'https://data.gmanetwork.com/gno/rss/lifestyle/feed.xml')],
+        'ytq': ['pinoy hugot love story', 'pinoy couple story'],
         'channels': [],
         'must': r'(love|pag-?ibig|relationship|dating|jowa|kasal|wedding|romance|romantic|hugot|boyfriend|girlfriend|couple|proposal|engaged|anniversary|breakup|break-up|asawa|crush|heartbreak|loveteam)',
     },
@@ -159,6 +174,7 @@ TOPICS = {
                     'Iloilo OR Baguio OR Bicol OR Pampanga OR Cagayan de Oro'],
         'feeds': [('Philstar Nation', 'https://www.philstar.com/rss/nation'),
                   ('GMA Regions', 'https://data.gmanetwork.com/gno/rss/news/regions/feed.xml')],
+        'ytq': ['probinsya pinoy', 'pinoy barangay life'],
         'channels': [('PTV Philippines', '@PTVPhilippines'), ('NET25', '@NET25Philippines')],
     },
 }
@@ -173,7 +189,7 @@ YT_ID = re.compile(r'(?:youtube(?:-nocookie)?\.com/(?:embed/|watch\?v=|shorts/)|
 
 
 # ------------------------------------------------------------------ helpers
-def fetch(url, timeout=12, maxbytes=400_000, accept='text/html,application/xhtml+xml,*/*'):
+def fetch(url, timeout=8, maxbytes=400_000, accept='text/html,application/xhtml+xml,*/*'):
     req = urllib.request.Request(url, headers={
         'User-Agent': UA,
         'Accept': accept,
@@ -384,6 +400,100 @@ def youtube_posts(tid, topic_name, channel_name, value):
     return posts, f'{channel_name}: {len(posts)} new'
 
 
+# ---------------------------------------------------------------------------
+# Strict separation: every post belongs to exactly ONE column.
+# ---------------------------------------------------------------------------
+SPECIFIC = ['haha', 'sports', 'pagkain', 'tekno', 'pagibig', 'chika', 'libangan']  # tie order
+STRONG = {
+    'haha': r"\b(haha+|nakakatawa|katawa|tawa|tuwa|funny|hilarious|meme|memes|prank|pranks|joke|jokes|biro|kalokohan|comedy|comedian|bloopers?|kwela|banat|pick-?up lines?|laugh|lol)\b",
+    'sports': r"\b(basketball|nba|pba|gilas|volleyball|boxing|boxer|football|soccer|tennis|uaap|ncaa|olympics?|sea games|mma|badminton|athletes?|coach|tournament|championship|medal|swimming|chess|esports|marathon|fiba|premier league|pacquiao|playoffs?|finals|laro|palakasan|athletics)\b",
+    'pagkain': r"\b(food|pagkain|recipes?|ulam|lutuin|luto|restaurants?|kainan|cafe|coffee|kape|dessert|meryenda|adobo|sinigang|lechon|pizza|burger|noodles|chef|bake|baking|street food|snack|menu|buffet|milk tea|ramen|sushi|halo-halo)\b",
+    'tekno': r"\b(tech|technology|gadgets?|smartphones?|iphone|android|samsung|laptops?|gaming|gamers?|software|cybersecurity|ai|artificial intelligence|chatgpt|gcash|maya|5g|starlink|robots?|processor|apps?|google|apple)\b",
+    'pagibig': r"\b(love|pag-?ibig|relationships?|dating|jowa|kasal|wedding|romance|romantic|boyfriend|girlfriend|couples?|proposal|engaged|anniversary|breakup|break-up|heartbreak|asawa|crush|valentine|marriage)\b",
+    'chika': r"\b(showbiz|chika|celebrity|celebrities|artista|loveteam|actor|actress|singer|influencer|vlogger|tsismis|kapamilya|kapuso|idol|pageant|miss universe|star magic|sparkle)\b",
+    'libangan': r"\b(movies?|pelikula|film|teleserye|series|opm|concert|k-?pop|netflix|album|song|kanta|music|trailer|drama|festival|anime|cinema|band|mmff|box office)\b",
+}
+STRONG_RE = {k: re.compile(v, re.I) for k, v in STRONG.items()}
+SERIOUS = re.compile(
+    r"(patay|pinatay|arestado|bagyo|lindol|nasawi|aksidente|killed|dead|death|arrest|earthquake|typhoon|senate|congress|court|namatay|dengue|flood|baha|rape|murder|shooting)", re.I)
+
+
+def score(tid, c):
+    if tid == 'haha' and SERIOUS.search(c['title'] + ' ' + c['desc']):
+        return 0
+    rx = STRONG_RE[tid]
+    return 2 * len(rx.findall(c['title'])) + len(rx.findall(c['desc']))
+
+
+def classify(orig, c):
+    """Return the ONE column this post belongs to, or None to drop it."""
+    scores = {t: score(t, c) for t in SPECIFIC}
+    best = max(SPECIFIC, key=lambda t: (scores[t], -SPECIFIC.index(t)))
+    if orig in SPECIFIC:
+        if c.get('search'):
+            if scores[orig] > 0:
+                return orig if scores[orig] >= scores[best] else best
+            return best if scores[best] > 0 and best != 'haha' else None
+        # came from a section feed of that column (Inquirer Sports, ...)
+        if orig == 'haha' and scores['haha'] == 0:
+            return None
+        return orig
+    # general columns (viral, uso, bago, balita, lokal): anything that
+    # clearly belongs to a specific column goes there, nothing is repeated
+    if scores[best] > 0:
+        return best
+    return orig
+
+
+AGO = re.compile(r'(\d+)\s*(minute|hour|day|week|month|year)', re.I)
+
+
+def ago_to_hours(text):
+    m = AGO.search(text or '')
+    if not m:
+        return None
+    n, unit = int(m.group(1)), m.group(2).lower()
+    return n * {'minute': 1 / 60, 'hour': 1, 'day': 24, 'week': 168, 'month': 720, 'year': 8760}[unit]
+
+
+def youtube_search(tid, topic_name, query):
+    """Search YouTube like a person would, newest first. Videos play in the app."""
+    url = ('https://www.youtube.com/results?search_query=' + urllib.parse.quote_plus(query)
+           + '&sp=CAI%253D')
+    code, page, _ = fetch(url, maxbytes=900_000)
+    if code != 200 or not page:
+        return [], f'YouTube search "{query}": HTTP {code}'
+    out, seen = [], set()
+    for m in re.finditer(r'"videoRenderer":\{"videoId":"([0-9A-Za-z_-]{11})"', page):
+        vid = m.group(1)
+        if vid in seen:
+            continue
+        seen.add(vid)
+        chunk = page[m.end(): m.end() + 3500]
+        t = re.search(r'"title":\{"runs":\[\{"text":"(.*?)"\}', chunk)
+        pt = re.search(r'"publishedTimeText":\{"simpleText":"(.*?)"\}', chunk)
+        ch = re.search(r'"ownerText":\{"runs":\[\{"text":"(.*?)"', chunk)
+        if not t or not pt:
+            continue
+        hours = ago_to_hours(pt.group(1))
+        if hours is None or hours > VIDEO_MAX_AGE_HOURS:
+            continue
+        title = strip_tags(json.loads('"' + t.group(1) + '"')) if '\\' in t.group(1) else strip_tags(t.group(1))
+        out.append({
+            'title': title,
+            'url': f'https://www.youtube.com/watch?v={vid}',
+            'desc': '',
+            'source': strip_tags(ch.group(1)) if ch else 'YouTube',
+            'image': f'https://i.ytimg.com/vi/{vid}/hqdefault.jpg',
+            'published': NOW - dt.timedelta(hours=hours),
+            'video_id': vid,
+            'video_url': '',
+            'search': True,
+            'gnews': False,
+        })
+    return out, f'YouTube search "{query}": {len(out)} videos'
+
+
 def collect(tid, cfg):
     cands = []
     log = []
@@ -416,8 +526,15 @@ def collect(tid, cfg):
         yt += posts
         log.append('YouTube ' + msg)
 
+    ysearch = []
+    for q in cfg.get('ytq', []):
+        found, msg = youtube_search(tid, cfg['name'], q)
+        ysearch += found
+        log.append(msg)
+
     # newest first, only fresh, no duplicate headlines
     fresh = [c for c in cands if (NOW - c['published']) <= dt.timedelta(hours=MAX_AGE_HOURS)]
+    fresh += ysearch
     fresh.sort(key=lambda c: c['published'], reverse=True)
     seen, unique = set(), []
     for c in fresh:
@@ -443,6 +560,10 @@ def meta_map(page):
 
 
 def enrich(c):
+    if time.time() - START > BUDGET_SECONDS:
+        return c
+    if c.get('video_id') and c.get('image'):
+        return c
     if c.get('gnews'):
         real = decode_google_news(c['url'])
         if not real or 'news.google.com' in real:
@@ -491,16 +612,6 @@ def good_image(url):
     return not any(w in low for w in ('logo', 'favicon', 'placeholder', 'default-image', 'sprite'))
 
 
-def fits(cfg, c):
-    """Content must really belong to the column."""
-    text = c['title'] + ' ' + c['desc']
-    if cfg.get('never') and re.search(cfg['never'], text, re.I):
-        return False
-    if cfg.get('must') and c.get('search', True):
-        return re.search(cfg['must'], text, re.I) is not None
-    return True
-
-
 # --------------------------------------------------------------------- main
 def main(out_path):
     cfgs = list(TOPICS.items())
@@ -519,22 +630,36 @@ def main(out_path):
         list(pool.map(enrich, all_cands))
     print(f"Google links opened: {GN_STATS['ok']} ok, {GN_STATS['fail']} failed")
 
+    # ---- one owner column per post ----
+    owned = {t: [] for t in TOPICS}
+    seen_keys = set()
+    dropped = 0
+    for (tid, cfg), (cands, yt, log) in zip(cfgs, collected):
+        for c in cands:
+            if not good_image(c['image']):
+                dropped += 1          # no picture = boring, skip
+                continue
+            if BAD.search(c['title'] + ' ' + c['desc'] + ' ' + c['url']):
+                dropped += 1
+                continue
+            key = re.sub(r'[^a-z0-9]', '', c['title'].lower())[:60]
+            if key in seen_keys:
+                continue
+            owner = classify(tid, c)
+            if owner is None:
+                dropped += 1
+                continue
+            seen_keys.add(key)
+            c['owner'] = owner
+            owned[owner].append(c)
+
     posts = []
     print()
     print('=== REPORT ===')
+    print(f'dropped (no picture / adult / off-topic): {dropped}')
     for (tid, cfg), (cands, yt, log) in zip(cfgs, collected):
         items = []
-        skipped = 0
-        for c in cands:
-            if not good_image(c['image']):
-                skipped += 1          # no picture = boring, skip
-                continue
-            if BAD.search(c['title'] + ' ' + c['desc'] + ' ' + c['url']):
-                skipped += 1
-                continue
-            if not fits(cfg, c):
-                skipped += 1          # does not fit this column
-                continue
+        for c in owned[tid]:
             kind = 'video' if (c['video_id'] or c['video_url']) else 'article'
             pid = hashlib.sha1((tid + c['url']).encode()).hexdigest()[:16]
             items.append({
@@ -552,14 +677,18 @@ def main(out_path):
                 'published': c['published'].isoformat(),
             })
         for y in yt:
-            if not BAD.search(y['title'] + ' ' + y['body']):
-                items.append(y)
+            key = 'yt' + y['id']
+            if key in seen_keys or BAD.search(y['title'] + ' ' + y['body']):
+                continue
+            if tid == 'haha' and SERIOUS.search(y['title']):
+                continue
+            seen_keys.add(key)
+            items.append(y)
         items.sort(key=lambda p: p['published'], reverse=True)
         items = items[:PER_TOPIC]
         posts += items
         videos = sum(1 for p in items if p['kind'] != 'article')
-        print(f"{cfg['name']:9} candidates={len(cands):3} skipped={skipped:3} "
-              f"-> posts={len(items):3} (videos/stories={videos})")
+        print(f"{cfg['name']:9} candidates={len(cands):3} -> posts={len(items):3} (videos/stories={videos})")
         for line in log:
             print('           ' + line)
 
