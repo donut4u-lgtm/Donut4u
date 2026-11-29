@@ -136,29 +136,31 @@ class PostCard extends StatelessWidget {
               ],
               if (isMedia) ...[
                 const SizedBox(height: 12),
-                Container(
-                  height: 160,
-                  width: double.infinity,
-                  decoration: BoxDecoration(
-                    color: Colors.black87,
-                    borderRadius: BorderRadius.circular(10),
-                  ),
-                  child: Stack(
-                    alignment: Alignment.center,
-                    children: [
-                      Icon(
-                        post.type == PostType.story ? Icons.auto_stories : Icons.play_circle_fill,
-                        size: 56,
-                        color: Colors.white.withOpacity(0.9),
-                      ),
-                      Positioned(
-                        bottom: 8,
-                        child: Text(
-                          'Panoorin DITO sa app',
-                          style: TextStyle(color: Colors.white.withOpacity(0.85), fontSize: 11),
+                ClipRRect(
+                  borderRadius: BorderRadius.circular(10),
+                  child: SizedBox(
+                    height: 190,
+                    width: double.infinity,
+                    child: Stack(
+                      fit: StackFit.expand,
+                      children: [
+                        Container(color: Colors.black87),
+                        if (post.mediaUrl != null && post.mediaUrl!.startsWith('http'))
+                          CachedNetworkImage(
+                            imageUrl: post.mediaUrl!,
+                            fit: BoxFit.cover,
+                            errorWidget: (context, url, error) => const SizedBox.shrink(),
+                          ),
+                        Container(color: Colors.black26),
+                        Center(
+                          child: Icon(
+                            Icons.play_circle_fill,
+                            size: 60,
+                            color: Colors.white.withOpacity(0.95),
+                          ),
                         ),
-                      ),
-                    ],
+                      ],
+                    ),
                   ),
                 ),
               ],
