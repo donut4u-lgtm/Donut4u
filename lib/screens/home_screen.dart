@@ -5,7 +5,7 @@ import '../models/post.dart';
 import '../services/feed_service.dart';
 import '../services/auth_service.dart';
 import '../widgets/post_card.dart';
-import '../widgets/story_viewer.dart';
+import 'video_screen.dart';
 import 'create_post_screen.dart';
 
 class HomeScreen extends StatefulWidget {
@@ -278,14 +278,9 @@ class _TopicPageState extends State<_TopicPage> with AutomaticKeepAliveClientMix
             post: post,
             onTapStoryOrVideo: () {
               if (post.type == PostType.story || post.type == PostType.video) {
-                final media = posts
-                    .where((p) => p.type == PostType.story || p.type == PostType.video)
-                    .toList();
                 Navigator.push(
                   context,
-                  MaterialPageRoute(
-                    builder: (_) => StoryViewer(post: post, playlist: media),
-                  ),
+                  MaterialPageRoute(builder: (_) => VideoScreen(post: post)),
                 );
               }
             },
