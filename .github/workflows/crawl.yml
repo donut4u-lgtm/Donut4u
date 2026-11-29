@@ -2,7 +2,7 @@ name: Crawl internet
 
 on:
   schedule:
-    - cron: '*/5 * * * *'
+    - cron: '*/10 * * * *'
   workflow_dispatch:
   push:
     paths:
@@ -12,14 +12,15 @@ on:
 permissions:
   contents: write
 
+# Never cancel a crawl that is still working. A new one waits its turn.
 concurrency:
   group: crawl
-  cancel-in-progress: true
+  cancel-in-progress: false
 
 jobs:
   crawl:
     runs-on: ubuntu-latest
-    timeout-minutes: 12
+    timeout-minutes: 15
     steps:
       - uses: actions/checkout@v4
 
@@ -32,8 +33,6 @@ jobs:
           SCRIPT="$(find . -name 'crawl.py' -not -path './.git/*' | head -1)"
           if [ -z "$SCRIPT" ]; then
             echo "ERROR: crawl.py was not found anywhere in the repo."
-            echo "Create the file crawler/crawl.py and paste the crawler code in it."
-            ls -la
             exit 1
           fi
           echo "Using $SCRIPT"
