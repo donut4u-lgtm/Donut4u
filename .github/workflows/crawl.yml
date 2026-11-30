@@ -7,6 +7,7 @@ on:
   push:
     paths:
       - '**/crawl.py'
+      - '**/run.py'
       - '.github/workflows/crawl.yml'
 
 permissions:
@@ -30,9 +31,14 @@ jobs:
 
       - name: Run the 12 topic crawler bots
         run: |
-          SCRIPT="$(find . -name 'crawl.py' -not -path './.git/*' | head -1)"
+          RUNNER_FILE="$(find . -name 'run.py' -path '*crawler*' -not -path './.git/*' | head -1)"
+          if [ -n "$RUNNER_FILE" ]; then
+            SCRIPT="$RUNNER_FILE"
+          else
+            SCRIPT="$(find . -name 'crawl.py' -not -path './.git/*' | head -1)"
+          fi
           if [ -z "$SCRIPT" ]; then
-            echo "ERROR: crawl.py was not found anywhere in the repo."
+            echo "ERROR: no crawler file found."
             exit 1
           fi
           echo "Using $SCRIPT"
@@ -42,11 +48,13 @@ jobs:
         run: |
           set -e
           cp out/posts.json "$RUNNER_TEMP/posts.json"
+          cp out/report.txt "$RUNNER_TEMP/report.txt" || echo "no report" > "$RUNNER_TEMP/report.txt"
           git config user.name "donut4u-crawler"
           git config user.email "crawler@users.noreply.github.com"
           git checkout --orphan data-new
           git rm -rf . > /dev/null 2>&1 || true
           cp "$RUNNER_TEMP/posts.json" posts.json
-          git add posts.json
+          cp "$RUNNER_TEMP/report.txt" report.txt
+          git add posts.json report.txt
           git commit -m "crawl $(date -u +%Y-%m-%dT%H:%M:%SZ)"
           git push -f origin HEAD:data
