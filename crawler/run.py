@@ -277,6 +277,9 @@ VIRAL_RE = re.compile(r"viral|trending|netizens?|pinag-?usapan|kumalat|kumakalat
                       r"shookt?|nakakaantig|sikat ngayon|kinagigiliwan|pinag-uusapan|nagpa-?viral|nag-viral", re.I)
 
 
+LIVE_RE = re.compile(r'\blive\b|livestream|live stream|is live|24/7|\U0001F534|premiere|replay|full episode', re.I)
+
+
 def trending_videos():
     """Videos that are trending in the Philippines right now."""
     now = crawl.NOW
@@ -424,6 +427,9 @@ def extra_for(tid, cfg):
             except Exception as e:
                 got, msg = [], f'{fn.__name__} failed: {e}'
             log.append('EXTRA ' + msg)
+            if fn is google_trends:
+                got = [g for g in got if is_pinoy(g)]
+            got = [g for g in got if not LIVE_RE.search(g['title'])]
             for g in got:
                 g['trust'] = 'viral'
             found += got
@@ -516,6 +522,8 @@ def classify2(orig, c):
         DIAG['language'] += 1
         return None
     if orig == 'viral':
+        if LIVE_RE.search(c.get('title', '')):
+            return None
         text = c.get('title', '') + ' ' + c.get('desc', '')
         if c.get('trust') == 'viral' or VIRAL_RE.search(text):
             return 'viral'
