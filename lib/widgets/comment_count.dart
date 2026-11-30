@@ -3,8 +3,9 @@ import '../models/post.dart';
 import '../screens/comments_screen.dart';
 import '../services/data_service.dart';
 
-/// Speech-bubble button with the real number of comments.
-/// Tap it to read and write comments.
+/// Speech-bubble button for comments.
+/// On a feed card it does NOT ask Firebase for the number (saves your free
+/// daily limit). The big button on the article / video page does ask.
 class CommentCount extends StatefulWidget {
   final Post post;
   final bool bigButton;
@@ -21,7 +22,9 @@ class _CommentCountState extends State<CommentCount> {
   void initState() {
     super.initState();
     _data.countsVersion.addListener(_changed);
-    _data.loadCommentCount(widget.post.id);
+    if (widget.bigButton) {
+      _data.loadCommentCount(widget.post.id);
+    }
   }
 
   @override
@@ -43,7 +46,8 @@ class _CommentCountState extends State<CommentCount> {
 
   @override
   Widget build(BuildContext context) {
-    final n = _data.commentCountOf(widget.post.id) ?? widget.post.commentsCount;
+    final known = _data.commentCountOf(widget.post.id);
+    final n = known ?? widget.post.commentsCount;
     if (widget.bigButton) {
       return TextButton.icon(
         onPressed: _open,
@@ -51,6 +55,7 @@ class _CommentCountState extends State<CommentCount> {
         label: Text(n == 0 ? 'Comments' : 'Comments ($n)'),
       );
     }
+    final label = n > 0 ? '$n' : 'Comments';
     return GestureDetector(
       behavior: HitTestBehavior.opaque,
       onTap: _open,
@@ -60,7 +65,7 @@ class _CommentCountState extends State<CommentCount> {
           children: [
             Icon(Icons.chat_bubble_outline, size: 18, color: Colors.grey.shade700),
             const SizedBox(width: 4),
-            Text('$n', style: TextStyle(fontSize: 13, color: Colors.grey.shade700)),
+            Text(label, style: TextStyle(fontSize: 13, color: Colors.grey.shade700)),
           ],
         ),
       ),
