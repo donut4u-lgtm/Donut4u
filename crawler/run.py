@@ -72,26 +72,37 @@ def is_pinoy(item):
 
 EN_WORDS = set("the and of to in is for on with at from by this that you it as are be new how why what who when after before about into over more your they their have has was were will not but can".split())
 TL_WORDS = set("ang mga ng sa kasi naman talaga yung ako hindi lang pero po para ay si ni kay na ito nasa ko mo natin sila namin kayo siya niya nila pa din rin ba pag kung daw raw bakit paano saan sino ano may mayroon wala".split())
-OTHER_WORDS = set("que los las una uma nao não para por con der die das und nicht fur für est les des une pour dans che della dan yang dengan untuk adalah een het niet van pra voce você esta está tambem também muito el la del mas pero como isso esse essa com mais sobre ein mit auf ist sind sich wie aber oder noch auch".split())
-OTHER_WORDS -= {'para', 'pero', 'na', 'la'}
+OTHER_WORDS = set("na je se jsou pro za ale jako nebo che sono questo nel dalam atau pada ini itu dari dengan que los las una uma nao não para por con der die das und nicht fur für est les des une pour dans che della dan yang dengan untuk adalah een het niet van pra voce você esta está tambem também muito el la del mas pero como isso esse essa com mais sobre ein mit auf ist sind sich wie aber oder noch auch".split())
+OTHER_WORDS -= {'para', 'pero', 'na', 'la', 'se'}
+
+
+REGIONAL = re.compile(r"\\b(ilocano|ilokano|bisaya|cebuano|hiligaynon|ilonggo|waray|kapampangan|bikol|bicolano|"
+                      r"dagiti|iti|nakem|kadi|kaayo|unsa|dili|gyud|naa|mao|ayna|kitaen|nagpadayon)\\b", re.I)
 
 
 def lang_ok(item):
-    """Keep only Tagalog and English."""
-    text = unicodedata.normalize('NFKC', ' '.join([item.get('title', ''), item.get('desc', '')]))
+    """Keep only Tagalog and English. Everything else is dropped."""
+    text = unicodedata.normalize('NFKC', ' '.join([item.get('title', ''), item.get('desc', ''), item.get('source', '')]))
     letters = [ch for ch in text if ch.isalpha()]
     if not letters:
         return False
-    nonlatin = sum(1 for ch in letters if ord(ch) > 0x24F)
-    if nonlatin / len(letters) > 0.05:
+    # any other alphabet (Korean, Chinese, Japanese, Thai, Arabic, Russian, ...)
+    if sum(1 for ch in letters if ord(ch) > 0x24F) >= 2:
         return False
-    words = re.findall(r"[a-zA-Z\u00C0-\u024F']+", text.lower())
+    # accented letters (Czech, Spanish, Portuguese, German, French, Vietnamese, ...)
+    accents = sum(1 for ch in letters if 0xC0 <= ord(ch) <= 0x24F)
+    if accents >= 3 or accents / len(letters) > 0.03:
+        return False
+    if len(REGIONAL.findall(text)) >= 1 and not re.search(r"\\b(ang|mga|ng|sa)\\b", text, re.I) or \
+            len(REGIONAL.findall(text)) >= 2:
+        return False
+    words = re.findall(r"[a-zA-Z']+", text.lower())
     en = sum(1 for w in words if w in EN_WORDS)
     tl = sum(1 for w in words if w in TL_WORDS)
     other = sum(1 for w in words if w in OTHER_WORDS)
     if other >= 2 and other > en + tl:
         return False
-    if en + tl == 0 and len(words) >= 8:
+    if en + tl == 0 and len(words) >= 9:
         return False
     return True
 
@@ -375,6 +386,15 @@ def kworb_songs():
     return songs[:12]
 
 
+OPM_RE = re.compile(r"opm|pinoy|pilipin|filipin|tagalog|\\bph\\b|philippines|wish 107|myx|abs-cbn|star music|"
+                    r"gma|viva|ivory|tarsier|o/c records|sony music philippines|universal records philippines|"
+                    r"warner music philippines|offshoot|island records philippines|moira|ben&ben|sb19|bini|"
+                    r"cup of joe|juan karlos|zack tabudlo|arthur nery|adie|janine|mrld|skusta clee|flow g|"
+                    r"uncle dags|hev abi|raproject|jin dc|gloc|ben ?& ?ben|iv of spades|eraserheads|sugarfree|"
+                    r"kz tandingan|nadine lustre|moonstar88|up dharma down|silent sanctuary|rivermaya|"
+                    r"rey valera|regine|sarah geronimo|ogie alcasid|gary valenciano|lea salonga", re.I)
+
+
 def viral_extra():
     """What Filipinos are searching for, watching and playing today."""
     now = crawl.NOW
@@ -390,7 +410,10 @@ def viral_extra():
             return []
         for v in vids:
             low = v['title'].lower()
-            if title.lower().split('(')[0].strip() in low:
+            who = f"{v['title']} {v.get('source', '')} {artist} {title}"
+            if title.lower().split('(')[0].strip() in low and (OPM_RE.search(who) or is_pinoy(
+                    {'title': title, 'desc': '', 'url': '', 'source': v.get('source', '')})):
+                v['pinoy_ok'] = True
                 v['title'] = f'\U0001F3B5 {artist} - {title}'
                 v['published'] = now
                 return [v]
@@ -587,6 +610,8 @@ def classify2(orig, c):
         if LIVE_RE.search(c.get('title', '')) or NEWSY.search(c.get('title', '') + ' ' + c.get('desc', '')):
             return None
         text = c.get('title', '') + ' ' + c.get('desc', '')
+        if not (c.get('pinoy_ok') or is_pinoy(c)):
+            return None
         if c.get('trust') == 'viral' or VIRAL_RE.search(text):
             return 'viral'
         return None
