@@ -1,0 +1,249 @@
+#!/usr/bin/env python3
+"""
+donut4u crawler, part 2. It starts crawl.py and adds MORE of the internet:
+Reddit, Tumblr, WordPress blogs, Medium, Mastodon and more.
+It also writes a report (out/report.txt) so we can see what worked.
+
+Run:  python3 crawler/run.py out/posts.json
+"""
+import datetime as dt
+import html
+import json
+import os
+import re
+import sys
+import urllib.error
+import urllib.parse
+import urllib.request
+from concurrent.futures import ThreadPoolExecutor
+
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import crawl  # noqa: E402
+
+EXTRA_MAX_PER_TOPIC = 45
+
+TAGS = {
+    'viral': ['pinoyviral', 'viralph', 'philippines'],
+    'haha': ['pinoyhumor', 'funnystory', 'filipinohumor', 'pinoymemes'],
+    'bago': ['philippines', 'pilipinas'],
+    'uso': ['pinoytrend', 'filipinotrend', 'philippines'],
+    'balita': ['philippines', 'pilipinas'],
+    'chika': ['pinoyshowbiz', 'philippinecelebrity', 'filipinoactor'],
+    'pagkain': ['filipinofood', 'pinoyfood', 'adobo'],
+    'libangan': ['opm', 'pinoymovie', 'philippinecinema'],
+    'sports': ['gilas', 'pba', 'philippinebasketball'],
+    'tekno': ['philippinestech', 'gcash', 'gadgets'],
+    'pagibig': ['pinoylove', 'hugot', 'filipinolove'],
+    'lokal': ['cebu', 'davao', 'philippines'],
+}
+
+REDDIT_EXTRA = {
+    'haha': ['funny pinoy story', 'nakakatawa pinoy', 'funny filipino experience', 'tawa'],
+    'pagibig': ['hugot', 'love story pinoy'],
+}
+
+
+# ----------------------------------------------------------------- fetching
+def fetch2(url, timeout=8, maxbytes=400_000, accept='text/html,application/xhtml+xml,*/*'):
+    req = urllib.request.Request(url, headers={
+        'User-Agent': crawl.UA,
+        'Accept': accept,
+        'Accept-Language': 'en-PH,en;q=0.9,fil;q=0.8',
+        'Cookie': 'CONSENT=YES+1; SOCS=CAI',
+    })
+    try:
+        with urllib.request.urlopen(req, timeout=timeout) as r:
+            data = r.read(maxbytes)
+            m = re.search(r'charset=([\w-]+)', r.headers.get('Content-Type', ''))
+            enc = m.group(1) if m else 'utf-8'
+            return r.status, data.decode(enc, 'replace'), r.geturl()
+    except urllib.error.HTTPError as e:
+        return e.code, '', url
+    except Exception:
+        return 0, '', url
+
+
+crawl.fetch = fetch2
+
+
+# ------------------------------------------------------------------ parsers
+def first_img(text):
+    m = re.search(r'<img[^>]+src=["\']([^"\']+)["\']', text or '', re.I)
+    return html.unescape(m.group(1)) if m else ''
+
+
+def feed_items(xml, source):
+    """Reads RSS and Atom feeds."""
+    out = []
+    blocks = re.findall(r'<item[ >].*?</item>', xml, re.S) or re.findall(r'<entry[ >].*?</entry>', xml, re.S)
+    for raw in blocks:
+        title = crawl.strip_tags(crawl.tag(raw, 'title'))
+        link = crawl.tag(raw, 'link')
+        if not link:
+            m = re.search(r'<link[^>]+href=["\']([^"\']+)["\']', raw)
+            link = html.unescape(m.group(1)) if m else ''
+        body_html = html.unescape(crawl.tag(raw, 'description') or crawl.tag(raw, 'content')
+                                  or crawl.tag(raw, 'summary') or crawl.tag(raw, 'content:encoded'))
+        img = ''
+        m = re.search(r'<(?:media:thumbnail|media:content|enclosure)[^>]*url=["\']([^"\']+)["\']', raw)
+        if m:
+            img = html.unescape(m.group(1))
+        if not img:
+            img = first_img(body_html)
+        date = (crawl.tag(raw, 'pubDate') or crawl.tag(raw, 'published')
+                or crawl.tag(raw, 'updated') or crawl.tag(raw, 'dc:date'))
+        if not title or not link.startswith('http'):
+            continue
+        item = crawl.web_candidate(title, link, body_html, source)
+        item['image'] = img if img.startswith('http') else ''
+        if date:
+            item['published'] = crawl.parse_date(date)
+        out.append(item)
+    return out
+
+
+def wordpress_items(text):
+    data = json.loads(text)
+    out = []
+    for p in data.get('posts', []):
+        title = crawl.strip_tags(p.get('title', ''))
+        url = p.get('URL', '')
+        if not title or not url.startswith('http'):
+            continue
+        item = crawl.web_candidate(title, url, p.get('excerpt', ''), p.get('site_name') or 'wordpress')
+        img = p.get('featured_image') or (p.get('post_thumbnail') or {}).get('URL') or ''
+        item['image'] = img if img.startswith('http') else ''
+        if p.get('date'):
+            item['published'] = crawl.parse_date(p['date'])
+        out.append(item)
+    return out
+
+
+def mastodon_items(text):
+    data = json.loads(text)
+    out = []
+    for s in data:
+        url = s.get('url', '')
+        body = crawl.strip_tags(s.get('content', ''))
+        card = s.get('card') or {}
+        title = crawl.strip_tags(card.get('title', '')) or crawl.shorten(body, 120)
+        if not title or not url.startswith('http'):
+            continue
+        img = ''
+        for a in s.get('media_attachments', []):
+            if a.get('type') in ('image', 'video', 'gifv') and a.get('preview_url'):
+                img = a['preview_url']
+                break
+        if not img:
+            img = card.get('image') or ''
+        src = (s.get('account') or {}).get('display_name') or 'mastodon'
+        item = crawl.web_candidate(title, card.get('url') or url, body, src)
+        item['image'] = img
+        if s.get('created_at'):
+            item['published'] = crawl.parse_date(s['created_at'])
+        out.append(item)
+    return out
+
+
+# ------------------------------------------------------------------ sources
+def jobs_for(tid, cfg):
+    q = urllib.parse.quote_plus
+    jobs = []
+    tags = TAGS.get(tid, [])
+    queries = list(cfg.get('wq', []))[:3] + REDDIT_EXTRA.get(tid, [])
+    for text in queries:
+        jobs.append(('Reddit search', 'feed',
+                     f'https://www.reddit.com/search.rss?q={q(text)}&sort=new&t=week'))
+    if tid in ('viral', 'bago', 'uso', 'balita', 'lokal', 'chika', 'sports', 'tekno'):
+        jobs.append(('Reddit Philippines', 'feed', 'https://www.reddit.com/r/Philippines/new.rss'))
+    if tid == 'haha':
+        jobs.append(('Reddit funny', 'feed', 'https://www.reddit.com/r/Philippines/search.rss?q=funny&restrict_sr=1&sort=new&t=week'))
+    for t in tags:
+        jobs.append(('WordPress #' + t, 'wp',
+                     f'https://public-api.wordpress.com/rest/v1.1/read/tags/{q(t)}/posts?number=20'))
+        jobs.append(('Tumblr #' + t, 'feed', f'https://www.tumblr.com/tagged/{q(t)}/rss'))
+        jobs.append(('Medium #' + t, 'feed', f'https://medium.com/feed/tag/{q(t)}'))
+        jobs.append(('Mastodon #' + t, 'mast', f'https://mastodon.social/api/v1/timelines/tag/{q(t)}?limit=30'))
+    return jobs
+
+
+def run_job(job):
+    name, kind, url = job
+    accept = 'application/json,*/*' if kind in ('wp', 'mast') else 'application/rss+xml,application/atom+xml,text/xml,*/*'
+    code, text, _ = crawl.fetch(url, timeout=10, maxbytes=700_000, accept=accept)
+    items = []
+    if code == 200 and text:
+        try:
+            if kind == 'wp':
+                items = wordpress_items(text)
+            elif kind == 'mast':
+                items = mastodon_items(text)
+            else:
+                items = feed_items(text, name.split(' ')[0].lower())
+        except Exception:
+            items = []
+    return name, code, items
+
+
+def extra_for(tid, cfg):
+    jobs = jobs_for(tid, cfg)
+    log = []
+    found = []
+    with ThreadPoolExecutor(max_workers=8) as ex:
+        for name, code, items in ex.map(run_job, jobs):
+            log.append(f'EXTRA {name}: HTTP {code}, {len(items)} items')
+            found += items
+    return found, log
+
+
+original_collect = crawl.collect
+
+
+def collect_more(tid, cfg):
+    cands, yt, log = original_collect(tid, cfg)
+    try:
+        extra, elog = extra_for(tid, cfg)
+    except Exception as e:
+        extra, elog = [], [f'EXTRA failed: {e}']
+    log += elog
+    seen = {re.sub(r'[^a-z0-9]', '', c['title'].lower())[:60] for c in cands}
+    now = crawl.NOW
+    extra = [e for e in extra if (now - e['published']) <= dt.timedelta(hours=crawl.WEB_MAX_AGE_HOURS)]
+    extra.sort(key=lambda c: c['published'], reverse=True)
+    added = 0
+    for e in extra:
+        key = re.sub(r'[^a-z0-9]', '', e['title'].lower())[:60]
+        if key in seen:
+            continue
+        seen.add(key)
+        cands.append(e)
+        added += 1
+        if added >= EXTRA_MAX_PER_TOPIC:
+            break
+    log.append(f'EXTRA added {added} posts from the wider internet')
+    return cands, yt, log
+
+
+crawl.collect = collect_more
+
+
+class Tee:
+    def __init__(self, path):
+        os.makedirs(os.path.dirname(path) or '.', exist_ok=True)
+        self.f = open(path, 'w', encoding='utf-8')
+        self.o = sys.__stdout__
+
+    def write(self, s):
+        self.o.write(s)
+        self.f.write(s)
+        self.f.flush()
+
+    def flush(self):
+        self.o.flush()
+        self.f.flush()
+
+
+if __name__ == '__main__':
+    out = sys.argv[1] if len(sys.argv) > 1 else 'out/posts.json'
+    sys.stdout = Tee(os.path.join(os.path.dirname(out) or '.', 'report.txt'))
+    crawl.main(out)
