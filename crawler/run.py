@@ -20,21 +20,21 @@ from concurrent.futures import ThreadPoolExecutor
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import crawl  # noqa: E402
 
-EXTRA_MAX_PER_TOPIC = 45
+EXTRA_MAX_PER_TOPIC = 60
 
 TAGS = {
-    'viral': ['pinoyviral', 'viralph', 'philippines'],
-    'haha': ['pinoyhumor', 'funnystory', 'filipinohumor', 'pinoymemes'],
-    'bago': ['philippines', 'pilipinas'],
-    'uso': ['pinoytrend', 'filipinotrend', 'philippines'],
-    'balita': ['philippines', 'pilipinas'],
-    'chika': ['pinoyshowbiz', 'philippinecelebrity', 'filipinoactor'],
-    'pagkain': ['filipinofood', 'pinoyfood', 'adobo'],
-    'libangan': ['opm', 'pinoymovie', 'philippinecinema'],
-    'sports': ['gilas', 'pba', 'philippinebasketball'],
-    'tekno': ['philippinestech', 'gcash', 'gadgets'],
-    'pagibig': ['pinoylove', 'hugot', 'filipinolove'],
-    'lokal': ['cebu', 'davao', 'philippines'],
+    'viral': ['pinoyviral', 'viralph', 'philippines', 'viral'],
+    'haha': ['pinoyhumor', 'funnystory', 'filipinohumor', 'pinoymemes', 'humor', 'funny', 'jokes', 'comedy', 'kwento'],
+    'bago': ['philippines', 'pilipinas', 'manila'],
+    'uso': ['pinoytrend', 'trending', 'tiktok', 'fashion', 'viralph'],
+    'balita': ['philippines', 'pilipinas', 'manila'],
+    'chika': ['pinoyshowbiz', 'celebrity', 'showbiz', 'kpop', 'actor'],
+    'pagkain': ['filipinofood', 'pinoyfood', 'adobo', 'recipe', 'foodie', 'streetfood'],
+    'libangan': ['opm', 'pinoymovie', 'movies', 'music', 'netflix', 'anime'],
+    'sports': ['gilas', 'pba', 'basketball', 'volleyball', 'boxing', 'nba'],
+    'tekno': ['philippinestech', 'gcash', 'gadgets', 'smartphone', 'ai', 'android'],
+    'pagibig': ['pinoylove', 'hugot', 'filipinolove', 'relationship', 'lovestory'],
+    'lokal': ['cebu', 'davao', 'iloilo', 'baguio', 'mindanao', 'philippines'],
 }
 
 REDDIT_EXTRA = {
@@ -145,6 +145,65 @@ def mastodon_items(text):
     return out
 
 
+# ------------------------------------------------- videos (open video sites)
+PIPED = ['https://pipedapi.kavin.rocks', 'https://pipedapi.adminforge.de',
+         'https://api.piped.private.coffee']
+INVIDIOUS = ['https://yewtu.be', 'https://inv.nadeko.net', 'https://invidious.nerdvpn.de']
+
+
+def video_candidate(vid, title, author, when):
+    c = crawl.web_candidate(title, f'https://www.youtube.com/watch?v={vid}', '', author or 'YouTube')
+    c['video_id'] = vid
+    c['image'] = f'https://i.ytimg.com/vi/{vid}/hqdefault.jpg'
+    c['published'] = when
+    c['web'] = False
+    return c
+
+
+def video_search(query):
+    q = urllib.parse.quote_plus(query)
+    now = crawl.NOW
+    for base in PIPED:
+        code, text, _ = crawl.fetch(f'{base}/search?q={q}&filter=videos', timeout=10,
+                                    maxbytes=900_000, accept='application/json,*/*')
+        if code == 200 and text:
+            try:
+                out = []
+                for it in json.loads(text).get('items', []):
+                    m = re.search(r'v=([0-9A-Za-z_-]{11})', it.get('url', ''))
+                    ms = it.get('uploaded') or 0
+                    if not m or not ms:
+                        continue
+                    when = dt.datetime.fromtimestamp(ms / 1000, dt.timezone.utc)
+                    if (now - when) > dt.timedelta(days=7):
+                        continue
+                    out.append(video_candidate(m.group(1), crawl.strip_tags(it.get('title', '')),
+                                               it.get('uploaderName'), min(when, now)))
+                return out, f'{base} HTTP 200, {len(out)} videos'
+            except Exception:
+                pass
+    for base in INVIDIOUS:
+        code, text, _ = crawl.fetch(f'{base}/api/v1/search?q={q}&type=video&sort_by=upload_date',
+                                    timeout=10, maxbytes=900_000, accept='application/json,*/*')
+        if code == 200 and text:
+            try:
+                out = []
+                for it in json.loads(text):
+                    vid = it.get('videoId')
+                    sec = it.get('published') or 0
+                    if not vid or not sec:
+                        continue
+                    when = dt.datetime.fromtimestamp(sec, dt.timezone.utc)
+                    if (now - when) > dt.timedelta(days=7):
+                        continue
+                    out.append(video_candidate(vid, crawl.strip_tags(it.get('title', '')),
+                                               it.get('author'), min(when, now)))
+                return out, f'{base} HTTP 200, {len(out)} videos'
+            except Exception:
+                pass
+    return [], 'no open video site answered'
+
+
 # ------------------------------------------------------------------ sources
 def jobs_for(tid, cfg):
     q = urllib.parse.quote_plus
@@ -193,6 +252,10 @@ def extra_for(tid, cfg):
         for name, code, items in ex.map(run_job, jobs):
             log.append(f'EXTRA {name}: HTTP {code}, {len(items)} items')
             found += items
+    for text in cfg.get('ytq', [])[:4]:
+        vids, msg = video_search(text)
+        log.append(f'EXTRA videos "{text}": {msg}')
+        found += vids
     return found, log
 
 
@@ -206,13 +269,17 @@ def collect_more(tid, cfg):
     except Exception as e:
         extra, elog = [], [f'EXTRA failed: {e}']
     log += elog
-    seen = {re.sub(r'[^a-z0-9]', '', c['title'].lower())[:60] for c in cands}
+
+    def kof(c):
+        return re.sub(r'[^a-z0-9]', '', c['title'].lower())[:60] or c['url']
+
+    seen = {kof(c) for c in cands}
     now = crawl.NOW
     extra = [e for e in extra if (now - e['published']) <= dt.timedelta(hours=crawl.WEB_MAX_AGE_HOURS)]
     extra.sort(key=lambda c: c['published'], reverse=True)
     added = 0
     for e in extra:
-        key = re.sub(r'[^a-z0-9]', '', e['title'].lower())[:60]
+        key = kof(e)
         if key in seen:
             continue
         seen.add(key)
@@ -225,6 +292,47 @@ def collect_more(tid, cfg):
 
 
 crawl.collect = collect_more
+
+# ---- diagnostics: why posts were dropped (goes into report.txt)
+DIAG = {'no_picture': 0, 'off_topic': {}, 'haha': []}
+_good_image = crawl.good_image
+_classify = crawl.classify
+
+
+def good_image2(url):
+    ok = _good_image(url)
+    if not ok:
+        DIAG['no_picture'] += 1
+    return ok
+
+
+def classify2(orig, c):
+    r = _classify(orig, c)
+    if r is None:
+        DIAG['off_topic'][orig] = DIAG['off_topic'].get(orig, 0) + 1
+    if orig == 'haha' and len(DIAG['haha']) < 25:
+        DIAG['haha'].append('HAHA-CHECK %s | from=%s | result=%s | %s' % (
+            'web' if c.get('web') else 'feed', c.get('source', '')[:20], r, c['title'][:60]))
+    return r
+
+
+crawl.good_image = good_image2
+crawl.classify = classify2
+_real_exit = os._exit
+
+
+def exit_with_diag(code):
+    print()
+    print('=== WHY POSTS WERE DROPPED ===')
+    print('no picture:', DIAG['no_picture'])
+    print('off topic per column:', DIAG['off_topic'])
+    for line in DIAG['haha']:
+        print(line)
+    sys.stdout.flush()
+    _real_exit(code)
+
+
+os._exit = exit_with_diag
 
 
 class Tee:
