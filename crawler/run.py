@@ -80,6 +80,44 @@ REGIONAL = re.compile(r"\b(ilocano|ilokano|bisaya|cebuano|hiligaynon|ilonggo|war
                       r"dagiti|iti|nakem|kadi|kaayo|unsa|dili|gyud|naa|mao|ayna|kitaen|nagpadayon)\b", re.I)
 
 
+PROPAGANDA_SITES = re.compile(r"cgtn|cri\.cn|\.cri\.|xinhua|chinadaily|globaltimes|peopledaily|rt\.com|sputnik|tass\.|"
+                              r"presstv|telesur|kcna|pinoy-publiko|politiko|trollhunt|pilipinasdaily", re.I)
+
+PAGE_JUNK = re.compile(
+    r"official website|wikipedia|^home\b|\bhome page\b|latest news -|trending on|top \d+ (movies|videos)|"
+    r"exchange rate|usd to php|peso rate|convert|palitan|presyo ng ginto|gold price|archives?\b|chords|schedule \||"
+    r"sign in|log in|login|directions|how to get to|goodnovel|tripadvisor|yelp|zomato|currency|forex|"
+    r"best .* software|local seo|tool supplier|flight planning|apartment in the philippines|"
+    r"^how to (choose|get|start|apply)|ultimate guide|buyer'?s guide|trends and challenges|youtube trending|"
+    r"philippine news agency|news, politics|official site|privacy policy|terms of|careers|contact us", re.I)
+
+POLITICAL_NAMES = re.compile(r"cayetano|remulla|romualdez|escudero|zubiri|lacson|hontiveros|pimentel|villar|sotto iii|"
+                             r"house speaker|\bdy\b|bato\b|dela rosa|ridon|tinio|castro|leila de lima|robredo|"
+                             r"ayuda|aid proposal|\bncr\b|\bnbi\b|\bpnp\b|\bafp\b", re.I)
+
+
+def generic_page(c):
+    """A search result that is a menu / homepage / directory, not a real post."""
+    title = c.get('title', '')
+    if PAGE_JUNK.search(title):
+        return True
+    if c.get('video_id') or not (c.get('web') or c.get('search')):
+        return False
+    if title.lower().rstrip('. ').endswith('facebook') and len(title) < 50:
+        return True      # a page name, not a post
+    if len(title) < 25:
+        return True
+    try:
+        path = urllib.parse.urlparse(c.get('url', '')).path.strip('/')
+    except Exception:
+        path = ''
+    if len(path) < 8 and 'facebook.com' not in c.get('url', '') and 'tiktok.com' not in c.get('url', ''):
+        return True       # a homepage or a section page
+    if path.split('/')[-1] in ('videos', 'showbiz', 'entertainment', 'news', 'sports', 'lifestyle', 'latest', 'trending'):
+        return True
+    return False
+
+
 def lang_ok(item):
     """Keep only Tagalog and English. Everything else is dropped."""
     text = unicodedata.normalize('NFKC', ' '.join([item.get('title', ''), item.get('desc', ''), item.get('source', '')]))
@@ -297,7 +335,7 @@ POLITICS = re.compile(r"duterte|\bicc\b|marcos|pbbm|impeach|senado|senate|senato
                       r"dynast|mambabatas|lawmaker|solon|house of representatives|\bpalace\b|malaca[nñ]ang|"
                       r"drug war|war on drugs|sara duterte|bato dela rosa|trapo|oppositionist|oposisyon|administration|"
                       r"\bgov(?:ernment)?\b|gobyerno|\bdoj\b|\bdoh\b|\bdilg\b|supreme court|mayor|gobernador|governor", re.I)
-LIVE_RE = re.compile(r'\blive\b|livestream|live stream|is live|24/7|\U0001F534|premiere|replay|full episode', re.I)
+LIVE_RE = re.compile(r'\blive\b|livestream|live stream|live update|is live|24/7|\U0001F534|premiere|replay|full episode|simulcast|watch live', re.I)
 
 
 def trending_videos():
@@ -554,6 +592,9 @@ def collect_more(tid, cfg):
             item['video_id'] = m.group(1)
             item['image'] = f'https://i.ytimg.com/vi/{m.group(1)}/hqdefault.jpg'
     yt = [y for y in yt if lang_ok({'title': y.get('title', ''), 'desc': y.get('body', '')})]
+    yt = [y for y in yt if not LIVE_RE.search(y.get('title', ''))]
+    if tid not in ('balita', 'lokal'):
+        yt = [y for y in yt if not POLITICS.search(y.get('title', '')) and not POLITICAL_NAMES.search(y.get('title', ''))]
     def kof(c):
         return re.sub(r'[^a-z0-9]', '', c['title'].lower())[:60] or c['url']
 
@@ -623,6 +664,15 @@ def good_image2(url):
 
 
 def classify2(orig, c):
+    # rule: no live broadcasts anywhere
+    if LIVE_RE.search(c.get('title', '')) or re.match(r'\s*(live|\U0001F534)', c.get('title', ''), re.I):
+        return None
+    if generic_page(c):
+        return None
+    if c.get('video_id') and c.get('search') and not (c.get('pinoy_ok') or is_pinoy(c)):
+        return None      # videos found by searching must be Pinoy
+    if orig not in ('balita', 'lokal') and POLITICAL_NAMES.search(c.get('title', '')):
+        return 'balita' if orig == 'bago' else None
     if orig not in ('balita', 'lokal') and POLITICS.search(c.get('title', '') + ' ' + c.get('desc', '')):
         # politics and government news live in Balita only. Never in the fun columns.
         if orig in ('haha', 'viral', 'uso', 'pagibig', 'libangan', 'chika', 'pagkain', 'sports', 'tekno'):
