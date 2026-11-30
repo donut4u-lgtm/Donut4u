@@ -54,7 +54,7 @@ EXTRA_WEB = {
     'tekno': ['tech blog Philippines', 'gadget review Pilipinas blog'],
     'pagibig': ['hugot pinoy blog', 'kwento ng pag-ibig blog Pilipinas'],
     'lokal': ['balita probinsya blog', 'Cebu Davao Iloilo blog balita'],
-    'bago': ['bagong balita Pilipinas blog'],
+    'bago': ['bagong labas sa Pilipinas', 'inilunsad na bagong produkto Pilipinas', 'bagong bukas na lugar sa Maynila', 'new release Philippines', 'just launched Philippines', 'bagong tuklas Pilipinas', 'bagong atraksyon Pilipinas', 'bagong programa para sa mga Pinoy'],
     'balita': ['komunidad Pilipinas balita blog'],
 }
 
@@ -292,6 +292,12 @@ VIRAL_RE = re.compile(r"viral|trending|netizens?|pinag-?usapan|kumalat|kumakalat
 
 
 NEWSY = re.compile(r'senado|senate|duterte|\\bicc\\b|impeach|marcos|pbbm|sara\\b|congress|kongreso|korte|court|pulis|police|arrest|arestado|patay|killed|bagyo|typhoon|lindol|earthquake|flood|baha|\\bdoe\\b|\\bdoj\\b|politic|election|halalan|\\bsona\\b|rally|protest|ekonomiya|economy|inflation|presyo|gobyerno|government|mayor|governor|senator|\\bppp\\b|dpwh|flood control|corruption|korapsyon', re.I)
+POLITICS = re.compile(r"duterte|\\bicc\\b|marcos|pbbm|impeach|senado|senate|senator|kongreso|congress|\\bvp\\b|vice president|"
+                      r"bise presidente|pangulo|president|ombudsman|comelec|halalan|election|plunder|korapsyon|corruption|"
+                      r"flood control|dpwh|kakampink|\\bdds\\b|propaganda|troll|rally|protesta|protest|political|pulitik|"
+                      r"dynast|mambabatas|lawmaker|solon|house of representatives|\\bpalace\\b|malaca[nñ]ang|"
+                      r"drug war|war on drugs|sara duterte|bato dela rosa|trapo|oppositionist|oposisyon|administration|"
+                      r"\\bgov(?:ernment)?\\b|gobyerno|\\bdoj\\b|\\bdoh\\b|\\bdilg\\b|supreme court|mayor|gobernador|governor", re.I)
 LIVE_RE = re.compile(r'\blive\b|livestream|live stream|is live|24/7|\U0001F534|premiere|replay|full episode', re.I)
 
 
@@ -603,6 +609,11 @@ def good_image2(url):
 
 
 def classify2(orig, c):
+    if orig not in ('balita', 'lokal') and POLITICS.search(c.get('title', '') + ' ' + c.get('desc', '')):
+        # politics and government news live in Balita only. Never in the fun columns.
+        if orig in ('haha', 'viral', 'uso', 'pagibig', 'libangan', 'chika', 'pagkain', 'sports', 'tekno'):
+            return None
+        return 'balita'
     if not lang_ok(c):
         DIAG['language'] += 1
         return None
