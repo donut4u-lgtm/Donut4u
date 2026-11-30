@@ -125,16 +125,15 @@ class FeedService extends ChangeNotifier {
     try {
       final fresh = await _content.postsForTopic(_topicOf(id));
       final old = _byTopic[id] ?? <Post>[];
-      final oldIds = old.map((p) => p.id).toSet();
-      final added = fresh.where((p) => !oldIds.contains(p.id)).toList();
-      final merged = <String, Post>{};
-      for (final p in [...fresh, ...old]) {
-        merged.putIfAbsent(p.id, () => p);
+      if (fresh.isNotEmpty) {
+        // Always show exactly what the crawler found last. Old posts that the
+        // crawler dropped (wrong language, wrong column) disappear.
+        final oldIds = old.map((p) => p.id).toSet();
+        final added = fresh.where((p) => !oldIds.contains(p.id)).length;
+        final list = [...fresh]..sort((a, b) => b.createdAt.compareTo(a.createdAt));
+        _byTopic[id] = list.take(maxPerTopic).toList();
+        _newCount[id] = old.isEmpty ? 0 : added;
       }
-      final list = merged.values.toList()
-        ..sort((a, b) => b.createdAt.compareTo(a.createdAt));
-      _byTopic[id] = list.take(maxPerTopic).toList();
-      _newCount[id] = old.isEmpty ? 0 : added.length;
     } catch (e) {
       debugPrint('Refresh error ($id): $e');
     }
@@ -155,6 +154,11 @@ class FeedService extends ChangeNotifier {
     await _refreshTopic(_currentTopicId);
     _lastRefresh = DateTime.now();
     _notify();
+    // then update the other columns quietly
+    for (final t in kTopics) {
+      if (_disposed) return;
+      if (t.id != _currentTopicId) await _refreshTopic(t.id);
+    }
   }
 
   Future<void> addUserPost(Post post) async {
