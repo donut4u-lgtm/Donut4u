@@ -10,6 +10,7 @@ import datetime as dt
 import html
 import json
 import os
+import unicodedata
 import re
 import sys
 import urllib.error
@@ -77,7 +78,7 @@ OTHER_WORDS -= {'para', 'pero', 'na', 'la'}
 
 def lang_ok(item):
     """Keep only Tagalog and English."""
-    text = ' '.join([item.get('title', ''), item.get('desc', '')])
+    text = unicodedata.normalize('NFKC', ' '.join([item.get('title', ''), item.get('desc', '')]))
     letters = [ch for ch in text if ch.isalpha()]
     if not letters:
         return False
@@ -340,11 +341,7 @@ def extra_for(tid, cfg):
                     FETCH_CACHE[key] = []
             got = FETCH_CACHE[key]
             log.append(f'EXTRA web {fn.__name__} "{text}": {len(got)} pages')
-            copies = [dict(g) for g in got]
-            if tid == 'haha':
-                for g in copies:
-                    g['trust'] = 'haha'
-            found += copies
+            found += [dict(g) for g in got]
     video_queries = list(cfg.get('ytq', []))[:4]
     days = 7
     if tid == 'haha':
@@ -370,6 +367,11 @@ def collect_more(tid, cfg):
     except Exception as e:
         extra, elog = [], [f'EXTRA failed: {e}']
     log += elog
+    for item in cands + extra:
+        m = crawl.YT_ID.search(item.get('url', ''))
+        if m and not item.get('video_id'):
+            item['video_id'] = m.group(1)
+            item['image'] = f'https://i.ytimg.com/vi/{m.group(1)}/hqdefault.jpg'
     yt = [y for y in yt if lang_ok({'title': y.get('title', ''), 'desc': y.get('body', '')})]
     def kof(c):
         return re.sub(r'[^a-z0-9]', '', c['title'].lower())[:60] or c['url']
