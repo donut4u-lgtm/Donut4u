@@ -45,7 +45,7 @@ SHARED_TAGS = ['pinoy', 'pinay', 'filipino', 'tagalog', 'pilipinas', 'pinoyblog'
 EXTRA_WEB = {
     'haha': ['pinoy jokes', 'kwentong pinoy nakakatawa', 'funny pinoy blog', 'tawa pinoy kwento',
              'nakakatawang pangyayari', 'pinoy humor blog', 'jokes tagalog', 'nakakatawang kwento ng buhay'],
-    'viral': ['viral sa Pilipinas', 'pinag-usapan sa social media Pilipinas'],
+    'viral': ['viral sa Pilipinas', 'pinag-usapan sa social media Pilipinas', 'viral video Pinoy', 'kumakalat sa social media Pilipinas', 'netizens react viral Pinoy', 'trending sa Pinoy ngayon'],
     'uso': ['uso ngayon sa mga Pinoy', 'bagong trend Pilipinas'],
     'chika': ['chika showbiz Pinoy blog', 'artista balita blog Pilipinas'],
     'pagkain': ['pinoy recipe blog', 'kainan sa Maynila blog', 'food blog Philippines'],
@@ -271,6 +271,81 @@ def video_search(query, days=7):
     return [], 'no open video site answered'
 
 
+# ------------------------------------------- what Filipinos are watching now
+VIRAL_RE = re.compile(r"viral|trending|netizens?|pinag-?usapan|kumalat|kumakalat|nag-?trending|usap-?usapan|pumutok|"
+                      r"pinagkaguluhan|sumikat|umani ng|hinangaan|pinusuan|binatikos|million views|milyong|"
+                      r"shookt?|nakakaantig|sikat ngayon|kinagigiliwan|pinag-uusapan|nagpa-?viral|nag-viral", re.I)
+
+
+def trending_videos():
+    """Videos that are trending in the Philippines right now."""
+    now = crawl.NOW
+    out, note = [], 'no open video site answered'
+    for base in PIPED:
+        code, text, _ = crawl.fetch(f'{base}/trending?region=PH', timeout=12, maxbytes=1_500_000,
+                                    accept='application/json,*/*')
+        if code == 200 and text:
+            try:
+                for it in json.loads(text)[:30]:
+                    m = re.search(r'v=([0-9A-Za-z_-]{11})', it.get('url', ''))
+                    if not m:
+                        continue
+                    ms = it.get('uploaded') or -1
+                    when = now if ms <= 0 else min(dt.datetime.fromtimestamp(ms / 1000, dt.timezone.utc), now)
+                    if (now - when) > dt.timedelta(days=14):
+                        continue
+                    out.append(video_candidate(m.group(1), crawl.strip_tags(it.get('title', '')),
+                                               it.get('uploaderName'), when))
+                return out, f'{base} trending: {len(out)} videos'
+            except Exception:
+                pass
+    for kind in ('', '&type=Music'):
+        for base in INVIDIOUS:
+            code, text, _ = crawl.fetch(f'{base}/api/v1/trending?region=PH{kind}', timeout=12,
+                                        maxbytes=1_500_000, accept='application/json,*/*')
+            if code == 200 and text:
+                try:
+                    for it in json.loads(text)[:30]:
+                        vid = it.get('videoId')
+                        if not vid:
+                            continue
+                        sec = it.get('published') or 0
+                        when = now if sec <= 0 else min(dt.datetime.fromtimestamp(sec, dt.timezone.utc), now)
+                        if (now - when) > dt.timedelta(days=14):
+                            continue
+                        out.append(video_candidate(vid, crawl.strip_tags(it.get('title', '')), it.get('author'), when))
+                    note = f'{base} trending{kind}: {len(out)} videos'
+                    break
+                except Exception:
+                    pass
+    return out, note
+
+
+def google_trends():
+    """What people in the Philippines are searching for right now."""
+    code, xml, _ = crawl.fetch('https://trends.google.com/trending/rss?geo=PH', timeout=12,
+                               accept='application/rss+xml,application/xml,text/xml,*/*')
+    out = []
+    if code == 200 and xml:
+        for raw in re.findall(r'<item[ >].*?</item>', xml, re.S):
+            term = crawl.strip_tags(crawl.tag(raw, 'title'))
+            traffic = crawl.strip_tags(crawl.tag(raw, 'ht:approx_traffic'))
+            pic = crawl.tag(raw, 'ht:picture')
+            when = crawl.parse_date(crawl.tag(raw, 'pubDate'))
+            for n in re.findall(r'<ht:news_item>.*?</ht:news_item>', raw, re.S)[:2]:
+                title = crawl.strip_tags(crawl.tag(n, 'ht:news_item_title'))
+                url = crawl.tag(n, 'ht:news_item_url')
+                if not title or not url.startswith('http'):
+                    continue
+                src = crawl.strip_tags(crawl.tag(n, 'ht:news_item_source'))
+                item = crawl.web_candidate(title, url, f'Trending sa Google: {term} ({traffic} searches)', src)
+                item['image'] = crawl.tag(n, 'ht:news_item_picture') or pic
+                item['published'] = when
+                item['web'] = False
+                out.append(item)
+    return out, f'Google Trends PH: HTTP {code}, {len(out)} items'
+
+
 # ------------------------------------------------------------------ sources
 def jobs_for(tid, cfg):
     q = urllib.parse.quote_plus
@@ -342,6 +417,16 @@ def extra_for(tid, cfg):
             got = FETCH_CACHE[key]
             log.append(f'EXTRA web {fn.__name__} "{text}": {len(got)} pages')
             found += [dict(g) for g in got]
+    if tid == 'viral':
+        for fn in (trending_videos, google_trends):
+            try:
+                got, msg = fn()
+            except Exception as e:
+                got, msg = [], f'{fn.__name__} failed: {e}'
+            log.append('EXTRA ' + msg)
+            for g in got:
+                g['trust'] = 'viral'
+            found += got
     video_queries = list(cfg.get('ytq', []))[:4]
     days = 7
     if tid == 'haha':
@@ -349,9 +434,9 @@ def extra_for(tid, cfg):
         days = 60
     for text in video_queries:
         vids, msg = video_search(text, days)
-        if tid == 'haha':
+        if tid in ('haha', 'viral'):
             for v in vids:
-                v['trust'] = 'haha'
+                v['trust'] = tid
         log.append(f'EXTRA videos "{text}": {msg}')
         found += vids
     return found, log
@@ -378,9 +463,9 @@ def collect_more(tid, cfg):
 
     seen = {kof(c) for c in cands}
     now = crawl.NOW
-    extra = [e for e in extra if (e.get('video_id') or (len(e['title']) >= 20 and is_pinoy(e)))
+    extra = [e for e in extra if (e.get('video_id') or e.get('trust') == 'viral' or (len(e['title']) >= 20 and is_pinoy(e)))
              and (now - e['published']) <= dt.timedelta(hours=crawl.WEB_MAX_AGE_HOURS)]
-    extra.sort(key=lambda c: c['published'], reverse=True)
+    extra.sort(key=lambda c: (0 if c.get('trust') else 1, -c['published'].timestamp()))
     added = 0
     for e in extra:
         key = kof(e)
@@ -429,6 +514,11 @@ def good_image2(url):
 def classify2(orig, c):
     if not lang_ok(c):
         DIAG['language'] += 1
+        return None
+    if orig == 'viral':
+        text = c.get('title', '') + ' ' + c.get('desc', '')
+        if c.get('trust') == 'viral' or VIRAL_RE.search(text):
+            return 'viral'
         return None
     if orig == 'haha' and c.get('trust') == 'haha' and not crawl.SERIOUS.search(c['title']):
         return 'haha'
