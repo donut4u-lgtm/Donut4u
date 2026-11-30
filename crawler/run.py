@@ -20,7 +20,7 @@ from concurrent.futures import ThreadPoolExecutor
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import crawl  # noqa: E402
 
-EXTRA_MAX_PER_TOPIC = 60
+EXTRA_MAX_PER_TOPIC = 80
 
 TAGS = {
     'viral': ['pinoyviral', 'viralph', 'philippines', 'viral'],
@@ -36,6 +36,67 @@ TAGS = {
     'pagibig': ['pinoylove', 'hugot', 'filipinolove', 'relationship', 'lovestory'],
     'lokal': ['cebu', 'davao', 'iloilo', 'baguio', 'mindanao', 'philippines'],
 }
+
+# Tags used for EVERY column. The crawler then puts each post in the right column.
+SHARED_TAGS = ['pinoy', 'pinay', 'filipino', 'tagalog', 'pilipinas', 'pinoyblog', 'kwentongpinoy']
+
+# More real web searches (any website) written like a Filipino would search
+EXTRA_WEB = {
+    'haha': ['pinoy jokes', 'kwentong pinoy nakakatawa', 'funny pinoy blog', 'tawa pinoy kwento',
+             'nakakatawang pangyayari', 'pinoy humor blog', 'jokes tagalog', 'nakakatawang kwento ng buhay'],
+    'viral': ['viral sa Pilipinas', 'pinag-usapan sa social media Pilipinas'],
+    'uso': ['uso ngayon sa mga Pinoy', 'bagong trend Pilipinas'],
+    'chika': ['chika showbiz Pinoy blog', 'artista balita blog Pilipinas'],
+    'pagkain': ['pinoy recipe blog', 'kainan sa Maynila blog', 'food blog Philippines'],
+    'libangan': ['pinoy movie review blog', 'OPM bagong kanta blog'],
+    'sports': ['PBA UAAP blog balita', 'Pinoy atleta'],
+    'tekno': ['tech blog Philippines', 'gadget review Pilipinas blog'],
+    'pagibig': ['hugot pinoy blog', 'kwento ng pag-ibig blog Pilipinas'],
+    'lokal': ['balita probinsya blog', 'Cebu Davao Iloilo blog balita'],
+    'bago': ['bagong balita Pilipinas blog'],
+    'balita': ['komunidad Pilipinas balita blog'],
+}
+
+PH_WORDS = re.compile(r"pinoy|pinay|filipin|philippin|pilipin|\.ph\b|manila|cebu|davao|tagalog|luzon|mindanao|visayas|"
+                      r"\bkwento\b|\bhugot\b|\bpoy\b|\bpaano\b|\bpara sa\b", re.I)
+TAGALOG_STOP = re.compile(r"\b(ang|mga|ng|kasi|naman|talaga|yung|ako|ikaw|siya|natin|namin|hindi|lang|din|rin|pero|po|ba|na)\b", re.I)
+
+
+def is_pinoy(item):
+    text = ' '.join([item.get('title', ''), item.get('desc', ''), item.get('url', ''), item.get('source', '')])
+    if PH_WORDS.search(text):
+        return True
+    return len(TAGALOG_STOP.findall(text)) >= 3
+
+
+EN_WORDS = set("the and of to in is for on with at from by this that you it as are be new how why what who when after before about into over more your they their have has was were will not but can".split())
+TL_WORDS = set("ang mga ng sa kasi naman talaga yung ako hindi lang pero po para ay si ni kay na ito nasa ko mo natin sila namin kayo siya niya nila pa din rin ba pag kung daw raw bakit paano saan sino ano may mayroon wala".split())
+OTHER_WORDS = set("que los las una uma nao não para por con der die das und nicht fur für est les des une pour dans che della dan yang dengan untuk adalah een het niet van pra voce você esta está tambem também muito el la del mas pero como isso esse essa com mais sobre ein mit auf ist sind sich wie aber oder noch auch".split())
+OTHER_WORDS -= {'para', 'pero', 'na', 'la'}
+
+
+def lang_ok(item):
+    """Keep only Tagalog and English."""
+    text = ' '.join([item.get('title', ''), item.get('desc', '')])
+    letters = [ch for ch in text if ch.isalpha()]
+    if not letters:
+        return False
+    nonlatin = sum(1 for ch in letters if ord(ch) > 0x24F)
+    if nonlatin / len(letters) > 0.05:
+        return False
+    words = re.findall(r"[a-zA-Z\u00C0-\u024F']+", text.lower())
+    en = sum(1 for w in words if w in EN_WORDS)
+    tl = sum(1 for w in words if w in TL_WORDS)
+    other = sum(1 for w in words if w in OTHER_WORDS)
+    if other >= 2 and other > en + tl:
+        return False
+    if en + tl == 0 and len(words) >= 8:
+        return False
+    return True
+
+
+FETCH_CACHE = {}
+
 
 REDDIT_EXTRA = {
     'haha': ['funny pinoy story', 'nakakatawa pinoy', 'funny filipino experience', 'tawa'],
@@ -208,7 +269,7 @@ def video_search(query):
 def jobs_for(tid, cfg):
     q = urllib.parse.quote_plus
     jobs = []
-    tags = TAGS.get(tid, [])
+    tags = TAGS.get(tid, []) + SHARED_TAGS
     queries = list(cfg.get('wq', []))[:3] + REDDIT_EXTRA.get(tid, [])
     for text in queries:
         jobs.append(('Reddit search', 'feed',
@@ -227,6 +288,15 @@ def jobs_for(tid, cfg):
 
 
 def run_job(job):
+    name, kind, url = job
+    if url in FETCH_CACHE:
+        return FETCH_CACHE[url]
+    result = run_job_real(job)
+    FETCH_CACHE[url] = result
+    return result
+
+
+def run_job_real(job):
     name, kind, url = job
     accept = 'application/json,*/*' if kind in ('wp', 'mast') else 'application/rss+xml,application/atom+xml,text/xml,*/*'
     code, text, _ = crawl.fetch(url, timeout=10, maxbytes=700_000, accept=accept)
@@ -252,6 +322,17 @@ def extra_for(tid, cfg):
         for name, code, items in ex.map(run_job, jobs):
             log.append(f'EXTRA {name}: HTTP {code}, {len(items)} items')
             found += items
+    for text in EXTRA_WEB.get(tid, []):
+        for fn in (crawl.bing_web, crawl.duck_web):
+            key = fn.__name__ + text
+            if key not in FETCH_CACHE:
+                try:
+                    FETCH_CACHE[key] = fn(text)
+                except Exception:
+                    FETCH_CACHE[key] = []
+            got = FETCH_CACHE[key]
+            log.append(f'EXTRA web {fn.__name__} "{text}": {len(got)} pages')
+            found += [dict(g) for g in got]
     for text in cfg.get('ytq', [])[:4]:
         vids, msg = video_search(text)
         log.append(f'EXTRA videos "{text}": {msg}')
@@ -269,13 +350,13 @@ def collect_more(tid, cfg):
     except Exception as e:
         extra, elog = [], [f'EXTRA failed: {e}']
     log += elog
-
     def kof(c):
         return re.sub(r'[^a-z0-9]', '', c['title'].lower())[:60] or c['url']
 
     seen = {kof(c) for c in cands}
     now = crawl.NOW
-    extra = [e for e in extra if (now - e['published']) <= dt.timedelta(hours=crawl.WEB_MAX_AGE_HOURS)]
+    extra = [e for e in extra if (e.get('video_id') or (len(e['title']) >= 20 and is_pinoy(e)))
+             and (now - e['published']) <= dt.timedelta(hours=crawl.WEB_MAX_AGE_HOURS)]
     extra.sort(key=lambda c: c['published'], reverse=True)
     added = 0
     for e in extra:
@@ -294,7 +375,7 @@ def collect_more(tid, cfg):
 crawl.collect = collect_more
 
 # ---- diagnostics: why posts were dropped (goes into report.txt)
-DIAG = {'no_picture': 0, 'off_topic': {}, 'haha': []}
+DIAG = {'no_picture': 0, 'off_topic': {}, 'haha': [], 'language': 0}
 _good_image = crawl.good_image
 _classify = crawl.classify
 
@@ -307,6 +388,9 @@ def good_image2(url):
 
 
 def classify2(orig, c):
+    if not lang_ok(c):
+        DIAG['language'] += 1
+        return None
     r = _classify(orig, c)
     if r is None:
         DIAG['off_topic'][orig] = DIAG['off_topic'].get(orig, 0) + 1
@@ -325,6 +409,7 @@ def exit_with_diag(code):
     print()
     print('=== WHY POSTS WERE DROPPED ===')
     print('no picture:', DIAG['no_picture'])
+    print('not Tagalog or English:', DIAG['language'])
     print('off topic per column:', DIAG['off_topic'])
     for line in DIAG['haha']:
         print(line)
