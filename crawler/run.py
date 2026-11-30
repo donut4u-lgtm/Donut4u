@@ -579,6 +579,15 @@ def collect_more(tid, cfg):
 
 crawl.collect = collect_more
 
+# Bago = NEW things (launches, openings, releases), not the daily news
+crawl.TOPICS['bago']['feeds'] = []
+crawl.TOPICS['bago']['queries'] = ['bagong labas OR inilunsad OR bagong bukas Pilipinas',
+                                   'new launch OR new release Philippines']
+crawl.TOPICS['bago']['wq'] = ['bagong labas sa Pilipinas', 'bagong bukas sa Maynila']
+
+NOT_FUNNY = re.compile(r"official trailer|soundtrack|\\bost\\b|full episode|podcast|main titles|gameplay|walkthrough|"
+                       r"#gaming|helldivers|stock|earnings|lecture|sermon|bible", re.I)
+
 # ---- diagnostics: why posts were dropped (goes into report.txt)
 DIAG = {'no_picture': 0, 'off_topic': {}, 'haha': [], 'language': 0}
 _good_image = crawl.good_image
@@ -626,6 +635,9 @@ def classify2(orig, c):
         if c.get('trust') == 'viral' or VIRAL_RE.search(text):
             return 'viral'
         return None
+    if orig == 'haha':
+        if NOT_FUNNY.search(c.get('title', '')) or not is_pinoy(c):
+            return None
     if orig == 'haha' and c.get('trust') == 'haha' and not crawl.SERIOUS.search(c['title']):
         return 'haha'
     r = _classify(orig, c)
