@@ -24,10 +24,12 @@ UA = ('Mozilla/5.0 (Linux; Android 13; Pixel 7) AppleWebKit/537.36 '
 NOW = dt.datetime.now(dt.timezone.utc)
 MAX_AGE_HOURS = 48
 PER_TOPIC = 40
-CANDIDATES_PER_TOPIC = 60
+CANDIDATES_PER_TOPIC = 80
 VIDEO_MAX_AGE_HOURS = 24 * 7
 START = time.time()
-BUDGET_SECONDS = 8 * 60          # stop opening pages after 8 minutes, then save
+BUDGET_SECONDS = 6 * 60          # stop opening pages after 6 minutes, then save
+COLLECT_SECONDS = 150            # searching phase may take at most 2.5 minutes
+WEB_MAX_AGE_HOURS = 24 * 7
 
 # ---------------------------------------------------------------------------
 # Each topic bot: its own searches (the internet), site feeds, YouTube channels
@@ -40,6 +42,7 @@ TOPICS = {
                     'netizens reaction OR kumalat OR pinag-usapan Pilipinas',
                     'trending sa social media Philippines today'],
         'feeds': [('Rappler', 'https://www.rappler.com/feed/'), ('GMA News', 'https://data.gmanetwork.com/gno/rss/news/feed.xml'), ('Inquirer Lifestyle', 'https://lifestyle.inquirer.net/feed')],
+        'wq': ['viral Pinoy ngayon', 'netizens viral Philippines'],
         'ytq': ['viral pinoy', 'viral video philippines'],
         'channels': [('KMJS', '@KMJS'), ('Rappler', '@rapplerdotcom')],
     },
@@ -52,6 +55,7 @@ TOPICS = {
                     'hugot funny OR joke OR pick-up lines Pinoy'],
         'feeds': [('Inquirer Lifestyle', 'https://lifestyle.inquirer.net/feed'), ('Rappler', 'https://www.rappler.com/feed/')],
         'strict': ['Inquirer Lifestyle', 'Rappler'],
+        'wq': ['nakakatawang kwento Pinoy', 'funny story Filipino', 'nakakatawang karanasan', 'pinoy jokes at kwento', 'funny Pinoy moments blog', 'kwentong barbero nakakatawa'],
         'ytq': ['funny pinoy', 'nakakatawa pinoy', 'pinoy comedy skit', 'pinoy prank', 'funny filipino stories'],
         'channels': [('Vice Ganda', '@ViceGandaOfficial'), ('Bubble Gang', '@BubbleGang'),
                      ('Eat Bulaga', '@eatbulaga'), ('Its Showtime', '@ABSCBNsShowtime')],
@@ -62,6 +66,7 @@ TOPICS = {
         'name': 'Bago',
         'queries': ['bagong labas OR breaking OR latest Pilipinas'],
         'feeds': [('Inquirer', 'https://newsinfo.inquirer.net/feed'), ('GMA News', 'https://data.gmanetwork.com/gno/rss/news/feed.xml'), ('Philstar', 'https://www.philstar.com/rss/headlines'), ('Rappler', 'https://www.rappler.com/feed/')],
+        'wq': ['balita ngayon Pilipinas'],
         'ytq': [],
         'channels': [],
     },
@@ -72,6 +77,7 @@ TOPICS = {
                     'bagong uso OR kinagigiliwan OR sikat ngayon Pilipinas',
                     'TikTok trend OR Facebook trend Philippines'],
         'feeds': [('Inquirer Lifestyle', 'https://lifestyle.inquirer.net/feed'), ('Rappler', 'https://www.rappler.com/feed/'), ('Philstar Lifestyle', 'https://www.philstar.com/rss/lifestyle')],
+        'wq': ['uso ngayon Pilipinas', 'trending Pinoy challenge'],
         'ytq': ['trending pinoy', 'pinoy trend challenge'],
         'channels': [('Mashable', '@mashable'), ('BuzzFeed Video', '@buzzfeedvideo')],
     },
@@ -84,6 +90,7 @@ TOPICS = {
         'feeds': [('Inquirer', 'https://newsinfo.inquirer.net/feed'),
                   ('GMA News', 'https://data.gmanetwork.com/gno/rss/news/feed.xml'),
                   ('Philstar', 'https://www.philstar.com/rss/headlines')],
+        'wq': ['balita Pilipinas ngayon'],
         'ytq': [],
         'channels': [('ABS-CBN News', 'UCE2606prvXQc_noEqKxVJXA'),
                      ('TV5 News', '@tv5newsph'),
@@ -97,6 +104,7 @@ TOPICS = {
                     'tsismis OR issue OR break-up OR engaged artista',
                     'showbiz news Philippines'],
         'feeds': [('GMA Showbiz', 'https://data.gmanetwork.com/gno/rss/showbiz/feed.xml')],
+        'wq': ['showbiz balita Pilipinas', 'chismis artista'],
         'ytq': ['showbiz chika pinoy', 'celebrity pinoy interview'],
         'channels': [('GMA Public Affairs', '@gmapublicaffairs'), ('PEP.ph', '@pepph')],
         'must': r'(showbiz|chika|celebrity|artista|loveteam|actor|actress|singer|influencer|vlogger|tsismis|kapamilya|kapuso|idol|star|pageant|miss universe|issue)',
@@ -109,6 +117,7 @@ TOPICS = {
                     'food trend OR new restaurant Manila OR Cebu OR Davao'],
         'feeds': [('Inquirer Lifestyle', 'https://lifestyle.inquirer.net/feed'), ('Philstar Lifestyle', 'https://www.philstar.com/rss/lifestyle')],
         'strict': ['Inquirer Lifestyle', 'Philstar Lifestyle'],
+        'wq': ['pagkaing Pinoy', 'recipe Pinoy ulam', 'kainan sa Pilipinas'],
         'ytq': ['pinoy food', 'filipino street food', 'pinoy recipe'],
         'channels': [('Panlasang Pinoy', '@panlasangpinoy'), ('Ninong Ry', '@NinongRy'),
                      ('Kawaling Pinoy', '@KawalingPinoy'), ('Tastemade', '@tastemade')],
@@ -122,6 +131,7 @@ TOPICS = {
                     'music video OR new song OR album Pinoy'],
         'feeds': [('Philstar Entertainment', 'https://www.philstar.com/rss/entertainment'),
                   ('Inquirer Entertainment', 'https://entertainment.inquirer.net/feed')],
+        'wq': ['bagong pelikula Pilipinas', 'OPM bagong kanta'],
         'ytq': ['opm new song', 'pinoy movie trailer'],
         'channels': [('ABS-CBN Entertainment', '@ABSCBNEntertainment'),
                      ('GMA Network', '@gmanetwork')],
@@ -135,6 +145,7 @@ TOPICS = {
         'feeds': [('Inquirer Sports', 'https://sports.inquirer.net/feed'),
                   ('GMA Sports', 'https://data.gmanetwork.com/gno/rss/sports/feed.xml'),
                   ('Philstar Sports', 'https://www.philstar.com/rss/sports')],
+        'wq': ['sports balita Pilipinas', 'Gilas PBA UAAP balita'],
         'ytq': ['pba highlights', 'gilas pilipinas', 'pinoy volleyball highlights'],
         'channels': [('NBA', '@NBA'), ('ONE Championship', '@onechampionship'),
                      ('FIBA', '@fiba'), ('Premier League', '@premierleague'),
@@ -149,6 +160,7 @@ TOPICS = {
                     'new phone OR laptop OR game release Philippines'],
         'feeds': [('GMA SciTech', 'https://data.gmanetwork.com/gno/rss/scitech/feed.xml'),
                   ('Inquirer Technology', 'https://technology.inquirer.net/feed')],
+        'wq': ['teknolohiya Pilipinas balita', 'smartphone gadget Pilipinas'],
         'ytq': ['tech news philippines', 'smartphone review philippines'],
         'channels': [('MKBHD', '@mkbhd'), ('Mrwhosetheboss', '@mrwhosetheboss'),
                      ('The Verge', '@verge')],
@@ -162,6 +174,7 @@ TOPICS = {
                     'proposal OR wedding OR anniversary viral Pilipinas'],
         'feeds': [('Philstar Lifestyle', 'https://www.philstar.com/rss/lifestyle'),
                   ('GMA Lifestyle', 'https://data.gmanetwork.com/gno/rss/lifestyle/feed.xml')],
+        'wq': ['kwento ng pag-ibig Pinoy', 'hugot love story Pinoy'],
         'ytq': ['pinoy hugot love story', 'pinoy couple story'],
         'channels': [],
         'must': r'(love|pag-?ibig|relationship|dating|jowa|kasal|wedding|romance|romantic|hugot|boyfriend|girlfriend|couple|proposal|engaged|anniversary|breakup|break-up|asawa|crush|heartbreak|loveteam)',
@@ -174,6 +187,7 @@ TOPICS = {
                     'Iloilo OR Baguio OR Bicol OR Pampanga OR Cagayan de Oro'],
         'feeds': [('Philstar Nation', 'https://www.philstar.com/rss/nation'),
                   ('GMA Regions', 'https://data.gmanetwork.com/gno/rss/news/regions/feed.xml')],
+        'wq': ['balita probinsya Pilipinas', 'lokal na balita Cebu Davao'],
         'ytq': ['probinsya pinoy', 'pinoy barangay life'],
         'channels': [('PTV Philippines', '@PTVPhilippines'), ('NET25', '@NET25Philippines')],
     },
@@ -494,6 +508,63 @@ def youtube_search(tid, topic_name, query):
     return out, f'YouTube search "{query}": {len(out)} videos'
 
 
+# ---------------------------------------------------------------------------
+# Whole-internet search (any website, like a person using a search engine)
+# ---------------------------------------------------------------------------
+def web_candidate(title, url, desc, source):
+    return {
+        'title': title,
+        'url': url,
+        'desc': shorten(strip_tags(desc), 220),
+        'source': source,
+        'image': '',
+        'published': NOW - dt.timedelta(hours=20),   # fixed later from the page itself
+        'video_id': '',
+        'video_url': '',
+        'search': True,
+        'gnews': False,
+        'web': True,
+    }
+
+
+def bing_web(query):
+    """Bing web search (not news): results come from ANY website."""
+    u = ('https://www.bing.com/search?q=' + urllib.parse.quote_plus(query)
+         + '&format=rss&setmkt=en-PH&count=30&filters=ex1%3a%22ez2%22')
+    code, xml, _ = fetch(u, accept='application/rss+xml,application/xml,text/xml,*/*')
+    out = []
+    if code == 200 and xml:
+        for raw in re.findall(r'<item[ >].*?</item>', xml, re.S):
+            title = strip_tags(tag(raw, 'title'))
+            link = tag(raw, 'link')
+            if title and link.startswith('http'):
+                host = urllib.parse.urlparse(link).netloc.replace('www.', '')
+                out.append(web_candidate(title, link, tag(raw, 'description'), host))
+    return out
+
+
+def duck_web(query):
+    """DuckDuckGo web search, past week."""
+    u = 'https://html.duckduckgo.com/html/?q=' + urllib.parse.quote_plus(query) + '&df=w&kl=ph-en'
+    code, page, _ = fetch(u, maxbytes=600_000)
+    out = []
+    if code == 200 and page:
+        for m in re.finditer(r'<a[^>]+class="result__a"[^>]+href="([^"]+)"[^>]*>(.*?)</a>', page, re.S):
+            href = html.unescape(m.group(1))
+            if 'uddg=' in href:
+                q = urllib.parse.parse_qs(urllib.parse.urlparse(href).query)
+                href = (q.get('uddg') or [''])[0]
+            elif href.startswith('//'):
+                href = 'https:' + href
+            if not href.startswith('http') or 'duckduckgo.com' in href:
+                continue
+            chunk = page[m.end(): m.end() + 1500]
+            sn = re.search(r'class="result__snippet"[^>]*>(.*?)</a>', chunk, re.S)
+            host = urllib.parse.urlparse(href).netloc.replace('www.', '')
+            out.append(web_candidate(strip_tags(m.group(2)), href, sn.group(1) if sn else '', host))
+    return out
+
+
 def collect(tid, cfg):
     cands = []
     log = []
@@ -506,19 +577,38 @@ def collect(tid, cfg):
     for name, u in cfg['feeds']:
         urls.append((name, u))
 
-    stats = {}
-    for origin, u in urls:
+    def get_feed(item):
+        origin, u = item
         code, xml, _ = fetch(u, accept='application/rss+xml,application/xml,text/xml,*/*')
         got = rss_candidates(xml, origin) if code == 200 and xml else []
         if origin in cfg.get('strict', ()):
             for g in got:
                 g['search'] = True
+        return origin, code, got
+
+    def get_web(job):
+        fn, q = job
+        try:
+            return fn, q, fn(q)
+        except Exception:
+            return fn, q, []
+
+    stats = {}
+    webfound = []
+    web_jobs = [(fn, q) for q in cfg.get('wq', []) for fn in (bing_web, duck_web)]
+    with ThreadPoolExecutor(max_workers=8) as ex:
+        feed_results = list(ex.map(get_feed, urls))
+        web_results = list(ex.map(get_web, web_jobs))
+    for origin, code, got in feed_results:
         s = stats.setdefault(origin, [0, 0])
         s[0] += 1 if code == 200 else 0
         s[1] += len(got)
         cands += got
     for origin, (ok, n) in stats.items():
         log.append(f'{origin}: {n} items ({ok} requests ok)')
+    for fn, q, got in web_results:
+        webfound += got
+        log.append(f'{fn.__name__} "{q}": {len(got)} pages')
 
     yt = []
     for cname, value in cfg['channels']:
@@ -535,6 +625,7 @@ def collect(tid, cfg):
     # newest first, only fresh, no duplicate headlines
     fresh = [c for c in cands if (NOW - c['published']) <= dt.timedelta(hours=MAX_AGE_HOURS)]
     fresh += ysearch
+    fresh += webfound
     fresh.sort(key=lambda c: c['published'], reverse=True)
     seen, unique = set(), []
     for c in fresh:
@@ -583,6 +674,18 @@ def enrich(c):
             break
     if img:
         c['image'] = urllib.parse.urljoin(final, img)
+    if c.get('web'):
+        dm = None
+        for k in ('article:published_time', 'og:published_time', 'og:updated_time',
+                  'article:modified_time', 'datepublished', 'pubdate', 'date'):
+            if m.get(k):
+                dm = m[k]
+                break
+        if not dm:
+            jm = re.search(r'"datePublished"\s*:\s*"([^"]+)"', page)
+            dm = jm.group(1) if jm else None
+        if dm:
+            c['published'] = parse_date(dm)
     desc = m.get('og:description') or m.get('description') or ''
     if desc and len(desc) > len(c['desc']):
         c['desc'] = shorten(strip_tags(desc), 220)
@@ -616,8 +719,18 @@ def good_image(url):
 def main(out_path):
     cfgs = list(TOPICS.items())
 
-    with ThreadPoolExecutor(max_workers=12) as pool:
-        collected = list(pool.map(lambda kv: collect(kv[0], kv[1]), cfgs))
+    from concurrent.futures import wait
+    pool1 = ThreadPoolExecutor(max_workers=12)
+    futs = [pool1.submit(collect, tid, cfg) for tid, cfg in cfgs]
+    wait(futs, timeout=COLLECT_SECONDS)
+    collected = []
+    for f, (tid, cfg) in zip(futs, cfgs):
+        if f.done() and not f.exception():
+            collected.append(f.result())
+        else:
+            collected.append(([], [], ['search took too long, skipped']))
+    pool1.shutdown(wait=False, cancel_futures=True)
+    print(f'Searching done after {int(time.time() - START)}s', flush=True)
 
     all_cands = []
     for (tid, _), (cands, _, _) in zip(cfgs, collected):
@@ -626,9 +739,11 @@ def main(out_path):
             all_cands.append(c)
 
     print(f'Opening {len(all_cands)} pages...', flush=True)
-    with ThreadPoolExecutor(max_workers=40) as pool:
-        list(pool.map(enrich, all_cands))
-    print(f"Google links opened: {GN_STATS['ok']} ok, {GN_STATS['fail']} failed")
+    pool2 = ThreadPoolExecutor(max_workers=40)
+    efuts = [pool2.submit(enrich, c) for c in all_cands]
+    wait(efuts, timeout=max(30, BUDGET_SECONDS - (time.time() - START) + 40))
+    pool2.shutdown(wait=False, cancel_futures=True)
+    print(f"Google links opened: {GN_STATS['ok']} ok, {GN_STATS['fail']} failed", flush=True)
 
     # ---- one owner column per post ----
     owned = {t: [] for t in TOPICS}
@@ -640,6 +755,9 @@ def main(out_path):
                 dropped += 1          # no picture = boring, skip
                 continue
             if BAD.search(c['title'] + ' ' + c['desc'] + ' ' + c['url']):
+                dropped += 1
+                continue
+            if c.get('web') and (NOW - c['published']) > dt.timedelta(hours=WEB_MAX_AGE_HOURS):
                 dropped += 1
                 continue
             key = re.sub(r'[^a-z0-9]', '', c['title'].lower())[:60]
@@ -697,7 +815,9 @@ def main(out_path):
         json.dump({'generatedAt': NOW.isoformat(), 'count': len(posts), 'posts': posts},
                   f, ensure_ascii=False)
     print()
-    print(f'TOTAL posts saved: {len(posts)}')
+    print(f'TOTAL posts saved: {len(posts)}', flush=True)
+    sys.stdout.flush()
+    os._exit(0)      # do not wait for any page that is still loading
 
 
 if __name__ == '__main__':
