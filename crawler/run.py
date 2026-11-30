@@ -76,8 +76,8 @@ OTHER_WORDS = set("na je se jsou pro za ale jako nebo che sono questo nel dalam 
 OTHER_WORDS -= {'para', 'pero', 'na', 'la', 'se'}
 
 
-REGIONAL = re.compile(r"\\b(ilocano|ilokano|bisaya|cebuano|hiligaynon|ilonggo|waray|kapampangan|bikol|bicolano|"
-                      r"dagiti|iti|nakem|kadi|kaayo|unsa|dili|gyud|naa|mao|ayna|kitaen|nagpadayon)\\b", re.I)
+REGIONAL = re.compile(r"\b(ilocano|ilokano|bisaya|cebuano|hiligaynon|ilonggo|waray|kapampangan|bikol|bicolano|"
+                      r"dagiti|iti|nakem|kadi|kaayo|unsa|dili|gyud|naa|mao|ayna|kitaen|nagpadayon)\b", re.I)
 
 
 def lang_ok(item):
@@ -93,8 +93,7 @@ def lang_ok(item):
     accents = sum(1 for ch in letters if 0xC0 <= ord(ch) <= 0x24F)
     if accents >= 3 or accents / len(letters) > 0.03:
         return False
-    if len(REGIONAL.findall(text)) >= 1 and not re.search(r"\\b(ang|mga|ng|sa)\\b", text, re.I) or \
-            len(REGIONAL.findall(text)) >= 2:
+    if len(REGIONAL.findall(text)) >= 1:
         return False
     words = re.findall(r"[a-zA-Z']+", text.lower())
     en = sum(1 for w in words if w in EN_WORDS)
@@ -286,18 +285,18 @@ def video_search(query, days=7):
 VIRAL_RE = re.compile(r"viral|trending|netizens?|pinag-?usapan|kumalat|kumakalat|nag-?trending|usap-?usapan|pumutok|"
                       r"pinagkaguluhan|sumikat|umani ng|hinangaan|pinusuan|binatikos|million views|milyong|"
                       r"shookt?|nakakaantig|sikat ngayon|kinagigiliwan|pinag-uusapan|nagpa-?viral|nag-viral|"
-                      r"craze|fad\\b|hype|buzz|patok|pumatok|pumapatok|sumisikat|nauubos|sold out|kinahuhumalingan|"
+                      r"craze|fad\b|hype|buzz|patok|pumatok|pumapatok|sumisikat|nauubos|sold out|kinahuhumalingan|"
                       r"bagong uso|uso ngayon|bagong labas|inilunsad|just launched|everyone is talking|"
-                      r"people are talking|gustong-gusto|hit na hit|all the rage|goes viral|went viral|trend\\b", re.I)
+                      r"people are talking|gustong-gusto|hit na hit|all the rage|goes viral|went viral|trend\b", re.I)
 
 
-NEWSY = re.compile(r'senado|senate|duterte|\\bicc\\b|impeach|marcos|pbbm|sara\\b|congress|kongreso|korte|court|pulis|police|arrest|arestado|patay|killed|bagyo|typhoon|lindol|earthquake|flood|baha|\\bdoe\\b|\\bdoj\\b|politic|election|halalan|\\bsona\\b|rally|protest|ekonomiya|economy|inflation|presyo|gobyerno|government|mayor|governor|senator|\\bppp\\b|dpwh|flood control|corruption|korapsyon', re.I)
-POLITICS = re.compile(r"duterte|\\bicc\\b|marcos|pbbm|impeach|senado|senate|senator|kongreso|congress|\\bvp\\b|vice president|"
+NEWSY = re.compile(r'senado|senate|duterte|\bicc\b|impeach|marcos|pbbm|sara\b|congress|kongreso|korte|court|pulis|police|arrest|arestado|patay|killed|bagyo|typhoon|lindol|earthquake|flood|baha|\bdoe\b|\bdoj\b|politic|election|halalan|\bsona\b|rally|protest|ekonomiya|economy|inflation|presyo|gobyerno|government|mayor|governor|senator|\bppp\b|dpwh|flood control|corruption|korapsyon', re.I)
+POLITICS = re.compile(r"duterte|\bicc\b|marcos|pbbm|impeach|senado|senate|senator|kongreso|congress|\bvp\b|vice president|"
                       r"bise presidente|pangulo|president|ombudsman|comelec|halalan|election|plunder|korapsyon|corruption|"
-                      r"flood control|dpwh|kakampink|\\bdds\\b|propaganda|troll|rally|protesta|protest|political|pulitik|"
-                      r"dynast|mambabatas|lawmaker|solon|house of representatives|\\bpalace\\b|malaca[nñ]ang|"
+                      r"flood control|dpwh|kakampink|\bdds\b|propaganda|troll|rally|protesta|protest|political|pulitik|"
+                      r"dynast|mambabatas|lawmaker|solon|house of representatives|\bpalace\b|malaca[nñ]ang|"
                       r"drug war|war on drugs|sara duterte|bato dela rosa|trapo|oppositionist|oposisyon|administration|"
-                      r"\\bgov(?:ernment)?\\b|gobyerno|\\bdoj\\b|\\bdoh\\b|\\bdilg\\b|supreme court|mayor|gobernador|governor", re.I)
+                      r"\bgov(?:ernment)?\b|gobyerno|\bdoj\b|\bdoh\b|\bdilg\b|supreme court|mayor|gobernador|governor", re.I)
 LIVE_RE = re.compile(r'\blive\b|livestream|live stream|is live|24/7|\U0001F534|premiere|replay|full episode', re.I)
 
 
@@ -392,7 +391,7 @@ def kworb_songs():
     return songs[:12]
 
 
-OPM_RE = re.compile(r"opm|pinoy|pilipin|filipin|tagalog|\\bph\\b|philippines|wish 107|myx|abs-cbn|star music|"
+OPM_RE = re.compile(r"opm|pinoy|pilipin|filipin|tagalog|\bph\b|philippines|wish 107|myx|abs-cbn|star music|"
                     r"gma|viva|ivory|tarsier|o/c records|sony music philippines|universal records philippines|"
                     r"warner music philippines|offshoot|island records philippines|moira|ben&ben|sb19|bini|"
                     r"cup of joe|juan karlos|zack tabudlo|arthur nery|adie|janine|mrld|skusta clee|flow g|"
@@ -580,13 +579,19 @@ def collect_more(tid, cfg):
 crawl.collect = collect_more
 
 # Bago = NEW things (launches, openings, releases), not the daily news
-crawl.TOPICS['bago']['feeds'] = []
+crawl.TOPICS['bago']['feeds'] = [('Philstar Lifestyle', 'https://www.philstar.com/rss/lifestyle'),
+                                 ('Inquirer Lifestyle', 'https://lifestyle.inquirer.net/feed'),
+                                 ('GMA Lifestyle', 'https://data.gmanetwork.com/gno/rss/lifestyle/feed.xml'),
+                                 ('Philstar Headlines', 'https://www.philstar.com/rss/headlines')]
+HARD_NEWS = re.compile(r"pulis|police|patay|namatay|killed|shooting|barilin|arest|arrest|nabbed|suspect|bagyo|typhoon|lindol|"
+                       r"earthquake|baha\b|flood|sunog|fire\b|dengue|ambush|clash|slay|kidnap|murder|rape|droga|drug|"
+                       r"bomb|terror|oil price|gasoline|diesel|inflation|stock|peso|tax\b|budget|mining|coal|opec", re.I)
 crawl.TOPICS['bago']['queries'] = ['bagong labas OR inilunsad OR bagong bukas Pilipinas',
                                    'new launch OR new release Philippines']
 crawl.TOPICS['bago']['wq'] = ['bagong labas sa Pilipinas', 'bagong bukas sa Maynila']
 
-NOT_FUNNY = re.compile(r"official trailer|soundtrack|\\bost\\b|full episode|podcast|main titles|gameplay|walkthrough|"
-                       r"#gaming|helldivers|stock|earnings|lecture|sermon|bible", re.I)
+NOT_FUNNY = re.compile(r"official trailer|soundtrack|\bost\b|full episode|podcast|main titles|gameplay|walkthrough|"
+                       r"#gaming|helldivers|stock|earnings|lecture|sermon|bible|edging|audio|asmr", re.I)
 
 # ---- diagnostics: why posts were dropped (goes into report.txt)
 DIAG = {'no_picture': 0, 'off_topic': {}, 'haha': [], 'language': 0}
@@ -623,6 +628,10 @@ def classify2(orig, c):
         if orig in ('haha', 'viral', 'uso', 'pagibig', 'libangan', 'chika', 'pagkain', 'sports', 'tekno'):
             return None
         return 'balita'
+    if orig == 'bago' and HARD_NEWS.search(c.get('title', '')):
+        return 'balita'
+    if re.search(r'chords|guitar tabs|lyrics &', c.get('title', ''), re.I):
+        return None
     if not lang_ok(c):
         DIAG['language'] += 1
         return None
