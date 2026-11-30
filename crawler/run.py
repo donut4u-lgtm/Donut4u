@@ -97,6 +97,11 @@ def lang_ok(item):
 
 FETCH_CACHE = {}
 
+HAHA_TAGS = {'pinoyhumor', 'funnystory', 'filipinohumor', 'pinoymemes', 'humor', 'funny', 'jokes', 'comedy', 'kwento'}
+HAHA_VIDEO_QUERIES = ['funny pinoy', 'nakakatawa pinoy', 'pinoy comedy skit', 'pinoy prank', 'funny filipino stories',
+                      'pinoy jokes', 'pinoy try not to laugh', 'tawa pinoy', 'pinoy funny moments', 'kwentong barbero']
+SENTINEL = 'https://no-picture.invalid/none'
+
 
 REDDIT_EXTRA = {
     'haha': ['funny pinoy story', 'nakakatawa pinoy', 'funny filipino experience', 'tawa'],
@@ -221,7 +226,7 @@ def video_candidate(vid, title, author, when):
     return c
 
 
-def video_search(query):
+def video_search(query, days=7):
     q = urllib.parse.quote_plus(query)
     now = crawl.NOW
     for base in PIPED:
@@ -236,7 +241,7 @@ def video_search(query):
                     if not m or not ms:
                         continue
                     when = dt.datetime.fromtimestamp(ms / 1000, dt.timezone.utc)
-                    if (now - when) > dt.timedelta(days=7):
+                    if (now - when) > dt.timedelta(days=days):
                         continue
                     out.append(video_candidate(m.group(1), crawl.strip_tags(it.get('title', '')),
                                                it.get('uploaderName'), min(when, now)))
@@ -255,7 +260,7 @@ def video_search(query):
                     if not vid or not sec:
                         continue
                     when = dt.datetime.fromtimestamp(sec, dt.timezone.utc)
-                    if (now - when) > dt.timedelta(days=7):
+                    if (now - when) > dt.timedelta(days=days):
                         continue
                     out.append(video_candidate(vid, crawl.strip_tags(it.get('title', '')),
                                                it.get('author'), min(when, now)))
@@ -321,6 +326,9 @@ def extra_for(tid, cfg):
     with ThreadPoolExecutor(max_workers=8) as ex:
         for name, code, items in ex.map(run_job, jobs):
             log.append(f'EXTRA {name}: HTTP {code}, {len(items)} items')
+            if tid == 'haha' and name.split('#')[-1] in HAHA_TAGS:
+                for it in items:
+                    it['trust'] = 'haha'
             found += items
     for text in EXTRA_WEB.get(tid, []):
         for fn in (crawl.bing_web, crawl.duck_web):
@@ -332,9 +340,21 @@ def extra_for(tid, cfg):
                     FETCH_CACHE[key] = []
             got = FETCH_CACHE[key]
             log.append(f'EXTRA web {fn.__name__} "{text}": {len(got)} pages')
-            found += [dict(g) for g in got]
-    for text in cfg.get('ytq', [])[:4]:
-        vids, msg = video_search(text)
+            copies = [dict(g) for g in got]
+            if tid == 'haha':
+                for g in copies:
+                    g['trust'] = 'haha'
+            found += copies
+    video_queries = list(cfg.get('ytq', []))[:4]
+    days = 7
+    if tid == 'haha':
+        video_queries = HAHA_VIDEO_QUERIES
+        days = 60
+    for text in video_queries:
+        vids, msg = video_search(text, days)
+        if tid == 'haha':
+            for v in vids:
+                v['trust'] = 'haha'
         log.append(f'EXTRA videos "{text}": {msg}')
         found += vids
     return found, log
@@ -350,6 +370,7 @@ def collect_more(tid, cfg):
     except Exception as e:
         extra, elog = [], [f'EXTRA failed: {e}']
     log += elog
+    yt = [y for y in yt if lang_ok({'title': y.get('title', ''), 'desc': y.get('body', '')})]
     def kof(c):
         return re.sub(r'[^a-z0-9]', '', c['title'].lower())[:60] or c['url']
 
@@ -380,7 +401,23 @@ _good_image = crawl.good_image
 _classify = crawl.classify
 
 
+_enrich = crawl.enrich
+
+
+def enrich2(c):
+    c = _enrich(c)
+    if not c.get('image') and 'news.google.com' not in c.get('url', '') and 'bing.com' not in c.get('url', ''):
+        c['image'] = SENTINEL
+    return c
+
+
+crawl.enrich = enrich2
+crawl.WEB_MAX_AGE_HOURS = 24 * 30
+
+
 def good_image2(url):
+    if url == SENTINEL:
+        return True
     ok = _good_image(url)
     if not ok:
         DIAG['no_picture'] += 1
@@ -391,6 +428,8 @@ def classify2(orig, c):
     if not lang_ok(c):
         DIAG['language'] += 1
         return None
+    if orig == 'haha' and c.get('trust') == 'haha' and not crawl.SERIOUS.search(c['title']):
+        return 'haha'
     r = _classify(orig, c)
     if r is None:
         DIAG['off_topic'][orig] = DIAG['off_topic'].get(orig, 0) + 1
@@ -408,6 +447,15 @@ _real_exit = os._exit
 def exit_with_diag(code):
     print()
     print('=== WHY POSTS WERE DROPPED ===')
+    try:
+        path = sys.argv[1] if len(sys.argv) > 1 else 'out/posts.json'
+        data = json.load(open(path, encoding='utf-8'))
+        for p in data['posts']:
+            if p.get('image') == SENTINEL:
+                p['image'] = ''
+        json.dump(data, open(path, 'w', encoding='utf-8'), ensure_ascii=False)
+    except Exception as e:
+        print('could not clean pictures:', e)
     print('no picture:', DIAG['no_picture'])
     print('not Tagalog or English:', DIAG['language'])
     print('off topic per column:', DIAG['off_topic'])
