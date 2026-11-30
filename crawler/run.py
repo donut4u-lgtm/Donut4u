@@ -45,7 +45,7 @@ SHARED_TAGS = ['pinoy', 'pinay', 'filipino', 'tagalog', 'pilipinas', 'pinoyblog'
 EXTRA_WEB = {
     'haha': ['pinoy jokes', 'kwentong pinoy nakakatawa', 'funny pinoy blog', 'tawa pinoy kwento',
              'nakakatawang pangyayari', 'pinoy humor blog', 'jokes tagalog', 'nakakatawang kwento ng buhay'],
-    'viral': ['viral sa Pilipinas', 'pinag-usapan sa social media Pilipinas', 'viral video Pinoy', 'kumakalat sa social media Pilipinas', 'netizens react viral Pinoy', 'trending sa Pinoy ngayon'],
+    'viral': ['bagong uso Pinoy viral', 'sumikat na sayaw TikTok Pinoy', 'viral challenge Pilipinas', 'viral sa Pilipinas', 'pinag-usapan sa social media Pilipinas', 'viral video Pinoy', 'kumakalat sa social media Pilipinas', 'netizens react viral Pinoy', 'trending sa Pinoy ngayon', 'bagong uso ngayon sa mga Pinoy', 'patok na patok sa mga Pinoy', 'new craze Philippines', 'latest viral gadget Philippines', 'bagong labas na pinag-uusapan', 'pumatok sa Pinoy', 'everyone is talking about Philippines'],
     'uso': ['uso ngayon sa mga Pinoy', 'bagong trend Pilipinas'],
     'chika': ['chika showbiz Pinoy blog', 'artista balita blog Pilipinas'],
     'pagkain': ['pinoy recipe blog', 'kainan sa Maynila blog', 'food blog Philippines'],
@@ -274,9 +274,13 @@ def video_search(query, days=7):
 # ------------------------------------------- what Filipinos are watching now
 VIRAL_RE = re.compile(r"viral|trending|netizens?|pinag-?usapan|kumalat|kumakalat|nag-?trending|usap-?usapan|pumutok|"
                       r"pinagkaguluhan|sumikat|umani ng|hinangaan|pinusuan|binatikos|million views|milyong|"
-                      r"shookt?|nakakaantig|sikat ngayon|kinagigiliwan|pinag-uusapan|nagpa-?viral|nag-viral", re.I)
+                      r"shookt?|nakakaantig|sikat ngayon|kinagigiliwan|pinag-uusapan|nagpa-?viral|nag-viral|"
+                      r"craze|fad\\b|hype|buzz|patok|pumatok|pumapatok|sumisikat|nauubos|sold out|kinahuhumalingan|"
+                      r"bagong uso|uso ngayon|bagong labas|inilunsad|just launched|everyone is talking|"
+                      r"people are talking|gustong-gusto|hit na hit|all the rage|goes viral|went viral|trend\\b", re.I)
 
 
+NEWSY = re.compile(r'senado|senate|duterte|\\bicc\\b|impeach|marcos|pbbm|sara\\b|congress|kongreso|korte|court|pulis|police|arrest|arestado|patay|killed|bagyo|typhoon|lindol|earthquake|flood|baha|\\bdoe\\b|\\bdoj\\b|politic|election|halalan|\\bsona\\b|rally|protest|ekonomiya|economy|inflation|presyo|gobyerno|government|mayor|governor|senator|\\bppp\\b|dpwh|flood control|corruption|korapsyon', re.I)
 LIVE_RE = re.compile(r'\blive\b|livestream|live stream|is live|24/7|\U0001F534|premiere|replay|full episode', re.I)
 
 
@@ -347,6 +351,55 @@ def google_trends():
                 item['web'] = False
                 out.append(item)
     return out, f'Google Trends PH: HTTP {code}, {len(out)} items'
+
+
+def google_terms():
+    code, xml, _ = crawl.fetch('https://trends.google.com/trending/rss?geo=PH', timeout=12,
+                               accept='application/rss+xml,application/xml,text/xml,*/*')
+    terms = []
+    if code == 200 and xml:
+        for raw in re.findall(r'<item[ >].*?</item>', xml, re.S):
+            t = crawl.strip_tags(crawl.tag(raw, 'title'))
+            if t and t not in terms:
+                terms.append(t)
+    return terms[:12]
+
+
+def kworb_songs():
+    """Songs that Filipinos play the most today (Spotify Philippines daily chart)."""
+    code, page, _ = crawl.fetch('https://kworb.net/spotify/country/ph_daily.html', timeout=12, maxbytes=900_000)
+    songs = []
+    if code == 200 and page:
+        for a, t in re.findall(r'<a href="[^"]*artist[^"]*">([^<]+)</a>\s*-\s*<a href="[^"]*track[^"]*">([^<]+)</a>', page):
+            songs.append((html.unescape(a), html.unescape(t)))
+    return songs[:12]
+
+
+def viral_extra():
+    """What Filipinos are searching for, watching and playing today."""
+    now = crawl.NOW
+    log, found = [], []
+    songs = kworb_songs()
+    log.append(f'EXTRA viral: {len(songs)} top songs')
+
+    def song_job(item):
+        artist, title = item
+        try:
+            vids, _ = video_search(f'{artist} {title}', 4000)
+        except Exception:
+            return []
+        for v in vids:
+            low = v['title'].lower()
+            if title.lower().split('(')[0].strip() in low:
+                v['title'] = f'\U0001F3B5 {artist} - {title}'
+                v['published'] = now
+                return [v]
+        return []
+
+    with ThreadPoolExecutor(max_workers=6) as ex:
+        songs_found = [x for out in ex.map(song_job, songs) for x in out]
+    log.append(f'EXTRA viral: {len(songs_found)} song videos')
+    return found + songs_found, log
 
 
 # ------------------------------------------------------------------ sources
@@ -421,7 +474,16 @@ def extra_for(tid, cfg):
             log.append(f'EXTRA web {fn.__name__} "{text}": {len(got)} pages')
             found += [dict(g) for g in got]
     if tid == 'viral':
-        for fn in (trending_videos, google_trends):
+        try:
+            got, vlog = viral_extra()
+        except Exception as e:
+            got, vlog = [], [f'EXTRA viral failed: {e}']
+        log += vlog
+        got = [g for g in got if not LIVE_RE.search(g['title'])]
+        for g in got:
+            g['trust'] = 'viral'
+        found += got
+        for fn in (trending_videos,):
             try:
                 got, msg = fn()
             except Exception as e:
@@ -522,7 +584,7 @@ def classify2(orig, c):
         DIAG['language'] += 1
         return None
     if orig == 'viral':
-        if LIVE_RE.search(c.get('title', '')):
+        if LIVE_RE.search(c.get('title', '')) or NEWSY.search(c.get('title', '') + ' ' + c.get('desc', '')):
             return None
         text = c.get('title', '') + ' ' + c.get('desc', '')
         if c.get('trust') == 'viral' or VIRAL_RE.search(text):
