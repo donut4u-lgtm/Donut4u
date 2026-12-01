@@ -24,6 +24,8 @@ jobs:
     timeout-minutes: 20
     steps:
       - uses: actions/checkout@v4
+        with:
+          persist-credentials: true
 
       - uses: actions/setup-python@v5
         with:
@@ -45,6 +47,8 @@ jobs:
           python3 "$SCRIPT" out/posts.json
 
       - name: Publish results to the data branch
+        env:
+          GH_TOKEN: ${{ github.token }}
         run: |
           set -e
           cp out/posts.json "$RUNNER_TEMP/posts.json"
@@ -57,4 +61,4 @@ jobs:
           cp "$RUNNER_TEMP/report.txt" report.txt
           git add posts.json report.txt
           git commit -m "crawl $(date -u +%Y-%m-%dT%H:%M:%SZ)"
-          git push -f origin HEAD:data
+          git push -f "https://x-access-token:${GH_TOKEN}@github.com/${{ github.repository }}.git" HEAD:data
