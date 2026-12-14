@@ -3,15 +3,16 @@
 """
 Donut4U safe crawler launcher.
 
-Safety controls:
-- Keeps the existing 12 topic configurations.
-- Limits ThreadPoolExecutor to 2 workers.
+Safety:
+- Keeps all 12 topic configurations and existing source logic.
+- Limits thread pools to 2 workers.
 - Identifies the crawler honestly.
 - Checks robots.txt before requesting a site.
-- Blocks requests disallowed by robots.txt.
-- Fails closed when robots.txt cannot be checked.
-- Applies global and per-host request pacing.
-- Respects robots.txt crawl-delay and request-rate when present.
+- Blocks disallowed requests.
+- Fails closed when robots.txt cannot be verified.
+- Applies global and per-host pacing.
+- Respects crawl-delay and request-rate when present.
+- Limits enrichment candidates to reduce unnecessary requests.
 """
 
 import concurrent.futures
@@ -35,6 +36,11 @@ MAX_WORKERS = 2
 GLOBAL_REQUEST_INTERVAL = 0.5
 DEFAULT_HOST_INTERVAL = 1.0
 ROBOTS_TIMEOUT = 10
+
+# Runtime candidate limits:
+# 10 original candidates + 5 additional candidates per topic.
+MAX_CANDIDATES_PER_TOPIC = 10
+MAX_EXTRA_PER_TOPIC = 5
 
 _original_executor = concurrent.futures.ThreadPoolExecutor
 _original_urlopen = urllib.request.urlopen
@@ -99,6 +105,7 @@ def make_robots_policy(allowed, parser=None):
     if parser is not None:
         try:
             crawl_delay = parser.crawl_delay(BOT_UA)
+
             if crawl_delay is None:
                 crawl_delay = parser.crawl_delay("*")
 
@@ -109,13 +116,15 @@ def make_robots_policy(allowed, parser=None):
 
         try:
             request_rate = parser.request_rate(BOT_UA)
+
             if request_rate is None:
                 request_rate = parser.request_rate("*")
 
             if request_rate and request_rate.requests > 0:
                 delay = max(
                     delay,
-                    float(request_rate.seconds) / float(request_rate.requests),
+                    float(request_rate.seconds)
+                    / float(request_rate.requests),
                 )
         except Exception:
             pass
@@ -135,6 +144,7 @@ def load_robots(origin):
         return cached
 
     robots_url = origin + "/robots.txt"
+
     request = urllib.request.Request(
         robots_url,
         headers={"User-Agent": BOT_UA},
@@ -147,9 +157,8 @@ def load_robots(origin):
             request,
             timeout=ROBOTS_TIMEOUT,
         ) as response:
-            status = response.getcode()
 
-            if status != 200:
+            if response.getcode() != 200:
                 policy = make_robots_policy(False)
             else:
                 content = response.read(512 * 1024)
@@ -163,18 +172,15 @@ def load_robots(origin):
 
     except urllib.error.HTTPError as exc:
         if exc.code in (404, 410):
-            # No robots file published: no robots restrictions found.
             parser = urllib.robotparser.RobotFileParser()
             parser.set_url(robots_url)
             parser.parse([])
+
             policy = make_robots_policy(True, parser)
         else:
-            # Authentication, rate-limit, server, and other errors:
-            # do not crawl when permission cannot be established.
             policy = make_robots_policy(False)
 
     except Exception:
-        # Network failure or timeout: fail closed.
         policy = make_robots_policy(False)
 
     _robots_cache[origin] = policy
@@ -216,15 +222,13 @@ def paced_urlopen(*args, **kwargs):
 
     host_lock = get_host_lock(origin)
 
-    # Serialize requests to each host so its policy and delay
-    # cannot be bypassed by simultaneous worker threads.
     with host_lock:
         policy = load_robots(origin)
 
         if not policy["allowed"]:
             raise urllib.error.URLError(
-                "Crawling blocked: robots.txt could not be verified for "
-                + origin
+                "Crawling blocked: robots.txt could not be "
+                "verified for " + origin
             )
 
         parser = policy["parser"]
@@ -271,12 +275,36 @@ def main():
             "Cannot find the existing crawler: " + crawler_path
         )
 
-    sys.argv[0] = crawler_path
-
-    runpy.run_path(
-        crawler_path,
-        run_name="__main__",
+    output_path = (
+        sys.argv[1]
+        if len(sys.argv) > 1
+        else "out/posts.json"
     )
+
+    sys.argv = [crawler_path, output_path]
+
+    # Load the existing crawler without starting it immediately.
+    namespace = runpy.run_path(
+        crawler_path,
+        run_name="donut4u_crawler_runtime",
+    )
+
+    crawl = namespace["crawl"]
+
+    # Apply limits after the existing crawler configuration loads.
+    crawl.CANDIDATES_PER_TOPIC = MAX_CANDIDATES_PER_TOPIC
+    namespace["EXTRA_MAX_PER_TOPIC"] = MAX_EXTRA_PER_TOPIC
+
+    # Preserve the existing report.txt output.
+    report_path = os.path.join(
+        os.path.dirname(output_path) or ".",
+        "report.txt",
+    )
+
+    sys.stdout = namespace["Tee"](report_path)
+
+    # Run the existing 12-topic crawler.
+    crawl.main(output_path)
 
 
 if __name__ == "__main__":
