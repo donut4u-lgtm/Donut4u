@@ -28,61 +28,37 @@ jobs:
 
       - name: Generate fresh Android project
         run: |
-          mkdir -p "$RUNNER_TEMP/firebase"
-          if [ -f "android/app/google-services.json" ]; then
-            cp android/app/google-services.json "$RUNNER_TEMP/firebase/"
-          elif [ -f "android/app/google-services (2).json" ]; then
-            cp "android/app/google-services (2).json" "$RUNNER_TEMP/firebase/google-services.json"
-          fi
-
           flutter create --platforms=android --org com.donut4u --project-name app "$RUNNER_TEMP/generated"
           rm -rf android
           mv "$RUNNER_TEMP/generated/android" android
 
-          if [ -f "$RUNNER_TEMP/firebase/google-services.json" ]; then
-            cp "$RUNNER_TEMP/firebase/google-services.json" android/app/google-services.json
-          fi
-
-      - name: Configure Android and Firebase
+      - name: Configure Android
         run: |
           python3 - <<'PY'
           import pathlib
           import re
 
           root = pathlib.Path("android")
-
-          settings = root / "settings.gradle.kts"
-          t = settings.read_text()
-          assert 'id("org.jetbrains.kotlin.android")' in t
-          t = t.replace(
-              'id("org.jetbrains.kotlin.android")',
-              'id("com.google.gms.google-services") version "4.4.2" apply false\n    id("org.jetbrains.kotlin.android")',
-              1
-          )
-          settings.write_text(t)
-
           build = root / "app" / "build.gradle.kts"
           t = build.read_text()
-          assert 'id("dev.flutter.flutter-gradle-plugin")' in t
-          t = t.replace(
-              'id("dev.flutter.flutter-gradle-plugin")',
-              'id("dev.flutter.flutter-gradle-plugin")\n    id("com.google.gms.google-services")',
-              1
-          )
+
           t = re.sub(r'minSdk\s*=\s*flutter\.minSdkVersion', 'minSdk = 24', t)
 
-          assert 'compileOptions {' in t
-          t = t.replace(
-              'compileOptions {',
-              'compileOptions {\n        isCoreLibraryDesugaringEnabled = true',
-              1
-          )
+          if 'isCoreLibraryDesugaringEnabled' not in t:
+              assert 'compileOptions {' in t
+              t = t.replace(
+                  'compileOptions {',
+                  'compileOptions {\n        isCoreLibraryDesugaringEnabled = true',
+                  1
+              )
 
-          t += '''
+          if 'coreLibraryDesugaring(' not in t:
+              t += '''
           dependencies {
               coreLibraryDesugaring("com.android.tools:desugar_jdk_libs:2.1.4")
           }
           '''
+
           build.write_text(t)
 
           manifest = root / "app" / "src" / "main" / "AndroidManifest.xml"
@@ -92,12 +68,13 @@ jobs:
               <uses-permission android:name="android.permission.CAMERA"/>
               <uses-permission android:name="android.permission.POST_NOTIFICATIONS"/>
           '''
-          t = re.sub(
-              r'(<manifest[^>]*>)',
-              lambda m: m.group(1) + permissions,
-              t,
-              count=1
-          )
+          if "android.permission.INTERNET" not in t:
+              t = re.sub(
+                  r'(<manifest[^>]*>)',
+                  lambda m: m.group(1) + permissions,
+                  t,
+                  count=1
+              )
           t = t.replace('android:label="app"', 'android:label="Donut4U"')
           manifest.write_text(t)
           PY
