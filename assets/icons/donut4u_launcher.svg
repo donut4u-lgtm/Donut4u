@@ -1,0 +1,52 @@
+
+<svg xmlns="http://www.w3.org/2000/svg"
+     width="1024" height="1024"
+     viewBox="0 0 1024 1024">
+
+  <defs>
+    <linearGradient id="blue"
+      x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0%" stop-color="#20B5EA"/>
+      <stop offset="100%" stop-color="#2058C9"/>
+    </linearGradient>
+  </defs>
+
+  <rect width="1024" height="1024" fill="#FFFFFF"/>
+
+  <!-- Donut4U D symbol -->
+  <path fill="url(#blue)" fill-rule="evenodd"
+    d="
+      M283 246
+      H500
+      C699 246 822 365 822 512
+      C822 659 699 778 500 778
+      H283 Z
+
+      M405 358
+      H500
+      C626 358 697 422 697 512
+      C697 602 626 666 500 666
+      H405 Z
+    "/>
+
+  <!-- Social chat bubble -->
+  <path fill="url(#blue)"
+    d="
+      M220 515
+      C220 427 293 376 398 376
+      C503 376 576 427 576 515
+      C576 603 503 654 398 654
+      C375 654 354 651 335 645
+      L275 687
+      L276 633
+      C241 607 220 565 220 515 Z
+    "/>
+
+  <!-- Conversation dots -->
+  <g fill="#FFFFFF">
+    <circle cx="318" cy="515" r="19"/>
+    <circle cx="398" cy="515" r="19"/>
+    <circle cx="478" cy="515" r="19"/>
+  </g>
+
+</svg>
