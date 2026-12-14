@@ -1,19 +1,6 @@
 
 #!/usr/bin/env python3
-"""
-Donut4U safe crawler launcher.
-
-Safety:
-- Keeps all 12 topic configurations and existing source logic.
-- Limits thread pools to 2 workers.
-- Identifies the crawler honestly.
-- Checks robots.txt before requesting a site.
-- Blocks disallowed requests.
-- Fails closed when robots.txt cannot be verified.
-- Applies global and per-host pacing.
-- Respects crawl-delay and request-rate when present.
-- Limits enrichment candidates to reduce unnecessary requests.
-"""
+"""Donut4U rate-limited crawler launcher with redirect-aware robots checks."""
 
 import concurrent.futures
 import os
@@ -36,14 +23,19 @@ MAX_WORKERS = 2
 GLOBAL_REQUEST_INTERVAL = 0.5
 DEFAULT_HOST_INTERVAL = 1.0
 ROBOTS_TIMEOUT = 10
-
-# Runtime candidate limits:
-# 10 original candidates + 5 additional candidates per topic.
 MAX_CANDIDATES_PER_TOPIC = 10
 MAX_EXTRA_PER_TOPIC = 5
 
 _original_executor = concurrent.futures.ThreadPoolExecutor
 _original_urlopen = urllib.request.urlopen
+
+_global_lock = threading.Lock()
+_next_global_request = 0.0
+
+_host_guard = threading.Lock()
+_host_locks = {}
+_robots_cache = {}
+_robots_guard = threading.Lock()
 
 
 def limited_executor(
@@ -53,10 +45,8 @@ def limited_executor(
     initargs=(),
 ):
     requested = max_workers or MAX_WORKERS
-    safe_workers = max(1, min(requested, MAX_WORKERS))
-
     return _original_executor(
-        max_workers=safe_workers,
+        max_workers=max(1, min(requested, MAX_WORKERS)),
         thread_name_prefix=thread_name_prefix,
         initializer=initializer,
         initargs=initargs,
@@ -66,15 +56,6 @@ def limited_executor(
 concurrent.futures.ThreadPoolExecutor = limited_executor
 
 
-_global_lock = threading.Lock()
-_next_global_request = 0.0
-
-_host_locks_guard = threading.Lock()
-_host_locks = {}
-
-_robots_cache = {}
-
-
 def global_pace():
     global _next_global_request
 
@@ -82,21 +63,47 @@ def global_pace():
         now = time.monotonic()
         slot = max(now, _next_global_request)
         _next_global_request = slot + GLOBAL_REQUEST_INTERVAL
-        delay = slot - now
 
+    delay = slot - now
     if delay > 0:
         time.sleep(delay)
 
 
 def get_host_lock(origin):
-    with _host_locks_guard:
-        lock = _host_locks.get(origin)
+    with _host_guard:
+        if origin not in _host_locks:
+            _host_locks[origin] = threading.Lock()
+        return _host_locks[origin]
 
-        if lock is None:
-            lock = threading.Lock()
-            _host_locks[origin] = lock
 
-        return lock
+def get_origin(url):
+    parsed = urllib.parse.urlsplit(url)
+
+    if parsed.scheme.lower() not in ("http", "https"):
+        return None
+
+    if not parsed.hostname:
+        return None
+
+    try:
+        port = parsed.port
+    except ValueError:
+        return None
+
+    host = parsed.hostname.lower()
+
+    if ":" in host and not host.startswith("["):
+        host = "[" + host + "]"
+
+    default_port = (
+        parsed.scheme.lower() == "http" and port == 80
+    ) or (
+        parsed.scheme.lower() == "https" and port == 443
+    )
+
+    authority = host if port is None or default_port else f"{host}:{port}"
+
+    return f"{parsed.scheme.lower()}://{authority}"
 
 
 def make_robots_policy(allowed, parser=None):
@@ -104,27 +111,22 @@ def make_robots_policy(allowed, parser=None):
 
     if parser is not None:
         try:
-            crawl_delay = parser.crawl_delay(BOT_UA)
-
-            if crawl_delay is None:
-                crawl_delay = parser.crawl_delay("*")
-
-            if crawl_delay is not None:
-                delay = max(delay, float(crawl_delay))
+            value = parser.crawl_delay(BOT_UA)
+            if value is None:
+                value = parser.crawl_delay("*")
+            if value is not None:
+                delay = max(delay, float(value))
         except Exception:
             pass
 
         try:
-            request_rate = parser.request_rate(BOT_UA)
-
-            if request_rate is None:
-                request_rate = parser.request_rate("*")
-
-            if request_rate and request_rate.requests > 0:
+            rate = parser.request_rate(BOT_UA)
+            if rate is None:
+                rate = parser.request_rate("*")
+            if rate and rate.requests > 0:
                 delay = max(
                     delay,
-                    float(request_rate.seconds)
-                    / float(request_rate.requests),
+                    float(rate.seconds) / float(rate.requests),
                 )
         except Exception:
             pass
@@ -137,92 +139,77 @@ def make_robots_policy(allowed, parser=None):
     }
 
 
+class NoRedirectHandler(urllib.request.HTTPRedirectHandler):
+    """Do not follow redirects while retrieving robots.txt."""
+
+    def redirect_request(self, req, fp, code, msg, headers, newurl):
+        return None
+
+
+_robots_opener = urllib.request.build_opener(
+    NoRedirectHandler()
+)
+
+
 def load_robots(origin):
-    cached = _robots_cache.get(origin)
+    with _robots_guard:
+        cached = _robots_cache.get(origin)
+        if cached is not None:
+            return cached
 
-    if cached is not None:
-        return cached
+        robots_url = origin + "/robots.txt"
+        request = urllib.request.Request(
+            robots_url,
+            headers={"User-Agent": BOT_UA},
+        )
 
-    robots_url = origin + "/robots.txt"
+        global_pace()
 
-    request = urllib.request.Request(
-        robots_url,
-        headers={"User-Agent": BOT_UA},
-    )
+        try:
+            with _robots_opener.open(
+                request,
+                timeout=ROBOTS_TIMEOUT,
+            ) as response:
+                if response.getcode() != 200:
+                    policy = make_robots_policy(False)
+                else:
+                    content = response.read(512 * 1024)
+                    parser = urllib.robotparser.RobotFileParser()
+                    parser.set_url(robots_url)
+                    parser.parse(
+                        content.decode(
+                            "utf-8", "replace"
+                        ).splitlines()
+                    )
+                    policy = make_robots_policy(True, parser)
 
-    global_pace()
-
-    try:
-        with _original_urlopen(
-            request,
-            timeout=ROBOTS_TIMEOUT,
-        ) as response:
-
-            if response.getcode() != 200:
-                policy = make_robots_policy(False)
-            else:
-                content = response.read(512 * 1024)
-                text = content.decode("utf-8", "replace")
-
+        except urllib.error.HTTPError as exc:
+            if exc.code in (404, 410):
                 parser = urllib.robotparser.RobotFileParser()
                 parser.set_url(robots_url)
-                parser.parse(text.splitlines())
-
+                parser.parse([])
                 policy = make_robots_policy(True, parser)
+            else:
+                policy = make_robots_policy(False)
 
-    except urllib.error.HTTPError as exc:
-        if exc.code in (404, 410):
-            parser = urllib.robotparser.RobotFileParser()
-            parser.set_url(robots_url)
-            parser.parse([])
-
-            policy = make_robots_policy(True, parser)
-        else:
+        except Exception:
             policy = make_robots_policy(False)
 
-    except Exception:
-        policy = make_robots_policy(False)
-
-    _robots_cache[origin] = policy
-    return policy
+        _robots_cache[origin] = policy
+        return policy
 
 
-def get_origin(url):
-    parsed = urllib.parse.urlsplit(url)
-
-    if parsed.scheme.lower() not in ("http", "https"):
-        return None
-
-    if not parsed.hostname:
-        return None
-
-    return (
-        parsed.scheme.lower()
-        + "://"
-        + parsed.netloc.lower()
-    )
-
-
-def paced_urlopen(*args, **kwargs):
-    if not args:
-        raise ValueError("A URL or Request is required.")
-
-    request = args[0]
-
-    if isinstance(request, urllib.request.Request):
-        url = request.full_url
-        request.add_header("User-agent", BOT_UA)
-    else:
-        url = str(request)
-
+def authorize_url(url):
     origin = get_origin(url)
 
     if origin is None:
-        return _original_urlopen(*args, **kwargs)
+        raise urllib.error.URLError(
+            "Only HTTP and HTTPS requests are allowed."
+        )
 
-    host_lock = get_host_lock(origin)
+    lock = get_host_lock(origin)
 
-    with host_lock:
+    with lock:
         policy = load_robots(origin)
 
         if not policy["allowed"]:
@@ -245,20 +232,65 @@ def paced_urlopen(*args, **kwargs):
                 )
 
         now = time.monotonic()
-        host_slot = max(now, policy["next_request"])
-        host_delay = host_slot - now
+        slot = max(now, policy["next_request"])
+        policy["next_request"] = slot + policy["delay"]
 
-        if host_delay > 0:
-            time.sleep(host_delay)
+    delay = slot - now
+    if delay > 0:
+        time.sleep(delay)
 
-        policy["next_request"] = (
-            max(time.monotonic(), host_slot)
-            + policy["delay"]
+    global_pace()
+
+
+class RobotsRedirectHandler(
+    urllib.request.HTTPRedirectHandler
+):
+    """Authorize and pace each redirect destination."""
+
+    def redirect_request(
+        self, req, fp, code, msg, headers, newurl
+    ):
+        absolute_url = urllib.parse.urljoin(
+            req.full_url, newurl
         )
 
-        global_pace()
+        authorize_url(absolute_url)
 
-        return _original_urlopen(*args, **kwargs)
+        return super().redirect_request(
+            req, fp, code, msg, headers, absolute_url
+        )
+
+
+# Install the redirect-aware opener used by urllib.request.urlopen.
+_redirect_opener = urllib.request.build_opener(
+    RobotsRedirectHandler()
+)
+urllib.request.install_opener(_redirect_opener)
+
+
+def paced_urlopen(*args, **kwargs):
+    if not args:
+        raise ValueError("A URL or Request is required.")
+
+    request = args[0]
+
+    if isinstance(request, urllib.request.Request):
+        url = request.full_url
+        request.add_header("User-agent", BOT_UA)
+    else:
+        url = str(request)
+
+    origin = get_origin(url)
+
+    if origin is None:
+        raise urllib.error.URLError(
+            "Only HTTP and HTTPS requests are allowed."
+        )
+
+    authorize_url(url)
+
+    # Redirects are checked by RobotsRedirectHandler.
+    return _original_urlopen(*args, **kwargs)
 
 
 urllib.request.urlopen = paced_urlopen
@@ -283,7 +315,6 @@ def main():
 
     sys.argv = [crawler_path, output_path]
 
-    # Load the existing crawler without starting it immediately.
     namespace = runpy.run_path(
         crawler_path,
         run_name="donut4u_crawler_runtime",
@@ -291,11 +322,9 @@ def main():
 
     crawl = namespace["crawl"]
 
-    # Apply limits after the existing crawler configuration loads.
     crawl.CANDIDATES_PER_TOPIC = MAX_CANDIDATES_PER_TOPIC
     namespace["EXTRA_MAX_PER_TOPIC"] = MAX_EXTRA_PER_TOPIC
 
-    # Preserve the existing report.txt output.
     report_path = os.path.join(
         os.path.dirname(output_path) or ".",
         "report.txt",
@@ -303,7 +332,6 @@ def main():
 
     sys.stdout = namespace["Tee"](report_path)
 
-    # Run the existing 12-topic crawler.
     crawl.main(output_path)
 
 
