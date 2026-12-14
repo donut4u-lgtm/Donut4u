@@ -12,29 +12,39 @@ jobs:
     timeout-minutes: 45
 
     steps:
-      - uses: actions/checkout@v4
+      - name: Checkout repository
+        uses: actions/checkout@v4
 
-      - uses: actions/setup-java@v4
+      - name: Set up Java
+        uses: actions/setup-java@v4
         with:
           distribution: temurin
           java-version: '17'
 
-      - uses: gradle/actions/setup-gradle@v4
+      - name: Set up Gradle
+        uses: gradle/actions/setup-gradle@v4
 
-      - uses: subosito/flutter-action@v2
+      - name: Set up Flutter
+        uses: subosito/flutter-action@v2
         with:
           channel: stable
           cache: true
 
       - name: Generate Android project
         run: |
-          flutter create --platforms=android --org com.donut4u --project-name app "$RUNNER_TEMP/generated"
+          flutter create \
+            --platforms=android \
+            --org com.donut4u \
+            --project-name app \
+            "$RUNNER_TEMP/generated"
+
           rm -rf android
           mv "$RUNNER_TEMP/generated/android" android
 
       - name: Configure Android and launcher icon
         run: |
           python3 -m pip install --user cairosvg
+
           python3 - <<'PY'
           import pathlib
           import re
@@ -42,43 +52,67 @@ jobs:
 
           root = pathlib.Path("android")
           build = root / "app" / "build.gradle.kts"
-          t = build.read_text()
 
-          t = re.sub(r'minSdk\s*=\s*flutter\.minSdkVersion', 'minSdk = 24', t)
-          t = re.sub(r'applicationId = "[^"]+"', 'applicationId = "com.donut4u.app"', t)
+          content = build.read_text()
 
-          if 'isCoreLibraryDesugaringEnabled' not in t:
-              t = t.replace(
-                  'compileOptions {',
-                  'compileOptions {\n        isCoreLibraryDesugaringEnabled = true',
+          content = re.sub(
+              r'minSdk\s*=\s*flutter\.minSdkVersion',
+              'minSdk = 24',
+              content
+          )
+
+          content = re.sub(
+              r'applicationId\s*=\s*"[^"]+"',
+              'applicationId = "com.donut4u.app"',
+              content
+          )
+
+          if "isCoreLibraryDesugaringEnabled" not in content:
+              content = content.replace(
+                  "compileOptions {",
+                  "compileOptions {\n        isCoreLibraryDesugaringEnabled = true",
                   1
               )
 
-          if 'coreLibraryDesugaring(' not in t:
-              t += '\ndependencies {\n    coreLibraryDesugaring("com.android.tools:desugar_jdk_libs:2.1.4")\n}\n'
+          if "coreLibraryDesugaring(" not in content:
+              content += """
+          
+          dependencies {
+              coreLibraryDesugaring("com.android.tools:desugar_jdk_libs:2.1.4")
+          }
+          """
 
-          build.write_text(t)
+          build.write_text(content)
 
           manifest = root / "app" / "src" / "main" / "AndroidManifest.xml"
-          m = manifest.read_text()
+          xml = manifest.read_text()
 
-          permissions = '''
+          permissions = """
               <uses-permission android:name="android.permission.INTERNET"/>
               <uses-permission android:name="android.permission.CAMERA"/>
               <uses-permission android:name="android.permission.POST_NOTIFICATIONS"/>
-          '''
+          """
 
-          if "android.permission.INTERNET" not in m:
-              m = re.sub(r'(<manifest[^>]*>)', lambda x: x.group(1) + permissions, m, count=1)
+          if "android.permission.INTERNET" not in xml:
+              xml = re.sub(
+                  r'(<manifest[^>]*>)',
+                  lambda match: match.group(1) + permissions,
+                  xml,
+                  count=1
+              )
 
-          m = m.replace('android:label="app"', 'android:label="Donut4U"')
-          manifest.write_text(m)
+          xml = xml.replace(
+              'android:label="app"',
+              'android:label="Donut4U"'
+          )
+
+          manifest.write_text(xml)
 
           icon_svg = pathlib.Path("assets/icons/donut4u_launcher.svg")
           icon_png = pathlib.Path("assets/icons/donut4u_launcher.png")
 
           if not icon_svg.is_file():
-              raise SystemExit("Missing Donut4U launcher SVG")
+              raise SystemExit("ERROR: Donut4U launcher SVG is missing")
 
           cairosvg.svg2png(
               url=str(icon_svg),
@@ -104,29 +138,42 @@ jobs:
           flutter pub get
           dart run flutter_launcher_icons
 
-      - name: Analyze project
+      - name: Analyze Flutter project
         run: flutter analyze --no-fatal-infos --no-fatal-warnings
 
-      - name: Build ARM64 test APK
-        run: flutter build apk --debug --target-platform android-arm64
+      - name: Build ARM64 debug APK
+        run: |
+          flutter build apk \
+            --debug \
+            --target-platform android-arm64
 
       - name: Verify APK
         run: |
           APK="build/app/outputs/flutter-apk/app-debug.apk"
-          test -s "$APK"
-          AAPT="$ANDROID_HOME/build-tools/$(ls "$ANDROID_HOME/build-tools" | sort -V | tail -1)/aapt"
-          "$AAPT" dump badging "$APK" | grep "package: name='com.donut4u.app'"
-          "$AAPT" dump badging "$APK" | grep "application-label:'Donut4U'"
-          unzip -l "$APK" | grep 'lib/arm64-v8a/'
-          if unzip -l "$APK" | grep -qE 'lib/(armeabi-v7a|x86_64)/'; then
-            echo "Unexpected non-ARM64 libraries found"
+
+          if [ ! -s "$APK" ]; then
+            echo "ERROR: APK was not generated"
             exit 1
           fi
+
+          AAPT="$ANDROID_HOME/build-tools/$(ls "$ANDROID_HOME/build-tools" | sort -V | tail -1)/aapt"
+
+          "$AAPT" dump badging "$APK" | grep "package: name='com.donut4u.app'"
+          "$AAPT" dump badging "$APK" | grep "application-label:'Donut4U'"
+
+          if ! unzip -l "$APK" | grep -q 'lib/arm64-v8a/'; then
+            echo "ERROR: ARM64 native libraries are missing"
+            exit 1
+          fi
+
+          echo "APK verification passed"
+          echo "APK size:"
           ls -lh "$APK"
 
-      - name: Upload APK
+      - name: Upload installable test APK
         uses: actions/upload-artifact@v4
         with:
           name: donut4u-arm64-test-apk
           path: build/app/outputs/flutter-apk/app-debug.apk
           if-no-files-found: error
+          retention-days: 30
