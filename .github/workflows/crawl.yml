@@ -1,64 +1,98 @@
+
 name: Crawl internet
 
 on:
   schedule:
-    - cron: '*/15 * * * *'
-  workflow_dispatch:
-  push:
-    paths:
-      - '**/crawl.py'
-      - '**/run.py'
-      - '.github/workflows/crawl.yml'
+    - cron: '0 * * * *'
 
 permissions:
-  contents: write
+  contents: read
 
-# Never cancel a crawl that is still working. A new one waits its turn.
 concurrency:
-  group: crawl
+  group: donut4u-crawler
   cancel-in-progress: false
 
 jobs:
   crawl:
     runs-on: ubuntu-latest
     timeout-minutes: 20
+
+    permissions:
+      contents: write
+
     steps:
-      - uses: actions/checkout@v4
+      - name: Checkout repository
+        uses: actions/checkout@v4
         with:
           persist-credentials: true
 
-      - uses: actions/setup-python@v5
+      - name: Set up Python
+        uses: actions/setup-python@v5
         with:
           python-version: '3.12'
 
-      - name: Run the 12 topic crawler bots
+      - name: Run topic crawler
         run: |
+          set -e
+
+          mkdir -p out
+
           RUNNER_FILE="$(find . -name 'run.py' -path '*crawler*' -not -path './.git/*' | head -1)"
+
           if [ -n "$RUNNER_FILE" ]; then
             SCRIPT="$RUNNER_FILE"
           else
             SCRIPT="$(find . -name 'crawl.py' -not -path './.git/*' | head -1)"
           fi
+
           if [ -z "$SCRIPT" ]; then
-            echo "ERROR: no crawler file found."
+            echo "ERROR: No crawler file found."
             exit 1
           fi
-          echo "Using $SCRIPT"
+
+          echo "Running crawler: $SCRIPT"
           python3 "$SCRIPT" out/posts.json
 
-      - name: Publish results to the data branch
-        env:
-          GH_TOKEN: ${{ github.token }}
+          if [ ! -s out/posts.json ]; then
+            echo "ERROR: Crawler did not produce posts.json."
+            exit 1
+          fi
+
+      - name: Prepare publishing files
         run: |
           set -e
-          cp out/posts.json "$RUNNER_TEMP/posts.json"
-          cp out/report.txt "$RUNNER_TEMP/report.txt" || echo "no report" > "$RUNNER_TEMP/report.txt"
+
+          mkdir -p "$RUNNER_TEMP/donut4u-output"
+
+          cp out/posts.json "$RUNNER_TEMP/donut4u-output/posts.json"
+
+          if [ -f out/report.txt ]; then
+            cp out/report.txt "$RUNNER_TEMP/donut4u-output/report.txt"
+          else
+            echo "No report generated." > "$RUNNER_TEMP/donut4u-output/report.txt"
+          fi
+
+      - name: Publish changed content safely
+        run: |
+          set -e
+
           git config user.name "donut4u-crawler"
           git config user.email "crawler@users.noreply.github.com"
-          git checkout --orphan data-new
-          git rm -rf . > /dev/null 2>&1 || true
-          cp "$RUNNER_TEMP/posts.json" posts.json
-          cp "$RUNNER_TEMP/report.txt" report.txt
+
+          git fetch origin data
+          git checkout -B data origin/data
+
+          cp "$RUNNER_TEMP/donut4u-output/posts.json" posts.json
+          cp "$RUNNER_TEMP/donut4u-output/report.txt" report.txt
+
           git add posts.json report.txt
-          git commit -m "crawl $(date -u +%Y-%m-%dT%H:%M:%SZ)"
-          git push -f "https://x-access-token:${GH_TOKEN}@github.com/${{ github.repository }}.git" HEAD:data
+
+          if git diff --cached --quiet; then
+            echo "No content changes. Publishing skipped."
+            exit 0
+          fi
+
+          git commit -m "Update crawler content"
+          git push origin HEAD:data
+
+          echo "Crawler content published successfully."
