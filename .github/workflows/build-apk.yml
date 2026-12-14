@@ -107,8 +107,8 @@ jobs:
       - name: Analyze project
         run: flutter analyze --no-fatal-infos --no-fatal-warnings
 
-      - name: Build debug APK
-        run: flutter build apk --debug
+      - name: Build ARM64 test APK
+        run: flutter build apk --debug --target-platform android-arm64
 
       - name: Verify APK
         run: |
@@ -117,11 +117,16 @@ jobs:
           AAPT="$ANDROID_HOME/build-tools/$(ls "$ANDROID_HOME/build-tools" | sort -V | tail -1)/aapt"
           "$AAPT" dump badging "$APK" | grep "package: name='com.donut4u.app'"
           "$AAPT" dump badging "$APK" | grep "application-label:'Donut4U'"
+          unzip -l "$APK" | grep 'lib/arm64-v8a/'
+          if unzip -l "$APK" | grep -qE 'lib/(armeabi-v7a|x86_64)/'; then
+            echo "Unexpected non-ARM64 libraries found"
+            exit 1
+          fi
           ls -lh "$APK"
 
       - name: Upload APK
         uses: actions/upload-artifact@v4
         with:
-          name: donut4u-installable-apk
+          name: donut4u-arm64-test-apk
           path: build/app/outputs/flutter-apk/app-debug.apk
           if-no-files-found: error
