@@ -1,5 +1,5 @@
 
-name: Build APK
+name: Build Signed Release APK
 
 on:
   workflow_dispatch:
@@ -10,6 +10,7 @@ jobs:
   build:
     runs-on: ubuntu-latest
     timeout-minutes: 45
+
     steps:
       - uses: actions/checkout@v4
 
@@ -18,9 +19,7 @@ jobs:
           distribution: temurin
           java-version: '17'
 
-      # Cache Gradle distributions and downloaded Maven dependencies.
-      - name: Set up Gradle dependency cache
-        uses: gradle/actions/setup-gradle@v4
+      - uses: gradle/actions/setup-gradle@v4
         with:
           cache-read-only: false
 
@@ -39,7 +38,27 @@ jobs:
           org.gradle.internal.network.retry.initial.backoff=2000
           EOF
 
-      - name: Keep the Firebase config
+      - name: Check signing secrets
+        env:
+          KEYSTORE_BASE64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
+          KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+          KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
+          KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
+        run: |
+          test -n "$KEYSTORE_BASE64" || { echo "Missing ANDROID_KEYSTORE_BASE64"; exit 1; }
+          test -n "$KEYSTORE_PASSWORD" || { echo "Missing ANDROID_KEYSTORE_PASSWORD"; exit 1; }
+          test -n "$KEY_ALIAS" || { echo "Missing ANDROID_KEY_ALIAS"; exit 1; }
+          test -n "$KEY_PASSWORD" || { echo "Missing ANDROID_KEY_PASSWORD"; exit 1; }
+
+      - name: Decode release keystore
+        env:
+          KEYSTORE_BASE64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
+        run: |
+          mkdir -p android/app
+          printf '%s' "$KEYSTORE_BASE64" | base64 --decode > android/app/release-keystore.jks
+          test -s android/app/release-keystore.jks
+
+      - name: Keep Firebase configuration
         run: |
           if [ -f "android/app/google-services (2).json" ]; then
             cp "android/app/google-services (2).json" "$RUNNER_TEMP/gs.json"
@@ -47,7 +66,7 @@ jobs:
             cp android/app/google-services.json "$RUNNER_TEMP/gs.json"
           fi
 
-      - name: Generate the Android project (package com.donut4u.app)
+      - name: Generate Android project
         run: |
           flutter create --platforms=android --org com.donut4u --project-name app "$RUNNER_TEMP/gen"
           rm -rf android
@@ -58,43 +77,97 @@ jobs:
             cp "$RUNNER_TEMP/gs.json" android/app/google-services.json
           fi
 
-      - name: Patch Android files (Firebase, permissions, desugaring, lint)
+      - name: Restore keystore and patch Android signing
+        env:
+          KEYSTORE_BASE64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
         run: |
-          python3 - <<'PY'
-          import re, pathlib
-          root = pathlib.Path('android')
+          mkdir -p android/app
+          printf '%s' "$KEYSTORE_BASE64" | base64 --decode > android/app/release-keystore.jks
 
-          s = root / 'settings.gradle.kts'
+          python3 - <<'PY'
+          import pathlib, re
+
+          root = pathlib.Path("android")
+
+          s = root / "settings.gradle.kts"
           t = s.read_text()
-          assert 'id("org.jetbrains.kotlin.android")' in t, 'settings.gradle.kts layout changed'
-          t = t.replace('id("org.jetbrains.kotlin.android")',
-                        'id("com.google.gms.google-services") version "4.4.2" apply false\n    id("org.jetbrains.kotlin.android")', 1)
+          assert 'id("org.jetbrains.kotlin.android")' in t
+          t = t.replace(
+              'id("org.jetbrains.kotlin.android")',
+              'id("com.google.gms.google-services") version "4.4.2" apply false\n    id("org.jetbrains.kotlin.android")',
+              1
+          )
           s.write_text(t)
 
-          b = root / 'app' / 'build.gradle.kts'
+          b = root / "app" / "build.gradle.kts"
           t = b.read_text()
-          assert 'id("dev.flutter.flutter-gradle-plugin")' in t, 'app/build.gradle.kts layout changed'
-          t = t.replace('id("dev.flutter.flutter-gradle-plugin")',
-                        'id("dev.flutter.flutter-gradle-plugin")\n    id("com.google.gms.google-services")', 1)
+
+          assert 'id("dev.flutter.flutter-gradle-plugin")' in t
+          t = t.replace(
+              'id("dev.flutter.flutter-gradle-plugin")',
+              'id("dev.flutter.flutter-gradle-plugin")\n    id("com.google.gms.google-services")',
+              1
+          )
+
           t = re.sub(r'minSdk\s*=\s*flutter\.minSdkVersion', 'minSdk = 24', t)
-          assert 'minSdk = 24' in t, 'minSdk not patched'
-          assert 'compileOptions {' in t, 'compileOptions missing'
-          t = t.replace('compileOptions {', 'compileOptions {\n        isCoreLibraryDesugaringEnabled = true', 1)
-          t += '\ndependencies {\n    coreLibraryDesugaring("com.android.tools:desugar_jdk_libs:2.1.4")\n}\n'
+          assert 'minSdk = 24' in t
+
+          assert 'compileOptions {' in t
+          t = t.replace(
+              'compileOptions {',
+              'compileOptions {\n        isCoreLibraryDesugaringEnabled = true',
+              1
+          )
+
+          signing = '''
+              signingConfigs {
+                  create("release") {
+                      storeFile = file("release-keystore.jks")
+                      storePassword = System.getenv("ANDROID_KEYSTORE_PASSWORD")
+                      keyAlias = System.getenv("ANDROID_KEY_ALIAS")
+                      keyPassword = System.getenv("ANDROID_KEY_PASSWORD")
+                  }
+              }
+          '''
+
+          assert 'buildTypes {' in t
+          t = t.replace('buildTypes {', signing + '\n    buildTypes {', 1)
+
+          debug_line = 'signingConfig = signingConfigs.getByName("debug")'
+          assert debug_line in t, "Expected generated release debug-signing line not found"
+          t = t.replace(
+              debug_line,
+              'signingConfig = signingConfigs.getByName("release")',
+              1
+          )
+
+          t += '''
+          dependencies {
+              coreLibraryDesugaring("com.android.tools:desugar_jdk_libs:2.1.4")
+          }
+          '''
           b.write_text(t)
 
-          r = root / 'build.gradle.kts'
+          r = root / "build.gradle.kts"
           t = r.read_text()
-          t += '\nsubprojects {\n    tasks.whenTaskAdded {\n        if (name.startsWith("lintVital")) {\n            enabled = false\n        }\n    }\n}\n'
+          t += '''
+          subprojects {
+              tasks.whenTaskAdded {
+                  if (name.startsWith("lintVital")) {
+                      enabled = false
+                  }
+              }
+          }
+          '''
           r.write_text(t)
 
-          m = root / 'app' / 'src' / 'main' / 'AndroidManifest.xml'
+          m = root / "app" / "src" / "main" / "AndroidManifest.xml"
           t = m.read_text()
-          perms = (
-              '\n    <uses-permission android:name="android.permission.INTERNET"/>'
-              '\n    <uses-permission android:name="android.permission.CAMERA"/>'
-              '\n    <uses-permission android:name="android.permission.POST_NOTIFICATIONS"/>'
-          )
+          perms = '''
+              <uses-permission android:name="android.permission.INTERNET"/>
+              <uses-permission android:name="android.permission.CAMERA"/>
+              <uses-permission android:name="android.permission.POST_NOTIFICATIONS"/>
+          '''
           t = re.sub(r'(<manifest[^>]*>)', lambda x: x.group(1) + perms, t, count=1)
           t = t.replace('android:label="app"', 'android:label="donut4u"')
           m.write_text(t)
@@ -103,41 +176,32 @@ jobs:
       - name: Install packages
         run: flutter pub get
 
-      - name: Check code for errors
+      - name: Analyze Flutter code
         run: |
           flutter analyze --no-fatal-infos --no-fatal-warnings > analyze.txt 2>&1 || true
           if grep -q " error • " analyze.txt; then
-            echo "=============== ERRORS FOUND ==============="
             grep " error • " analyze.txt
-            echo "============================================"
             exit 1
           fi
-          echo "No code errors found."
 
-      - name: Build release APK with cached dependencies and backoff
+      - name: Build signed release APK
+        env:
+          ANDROID_KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+          ANDROID_KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
+          ANDROID_KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
+        run: flutter build apk --release
+
+      - name: Verify APK signature
         run: |
-          set +e
-          for i in 1 2 3 4; do
-            echo "Build attempt $i of 4"
-            flutter build apk --release
-            result=$?
+          APK="build/app/outputs/flutter-apk/app-release.apk"
+          test -s "$APK"
+          APKSIGNER=$(find "$ANDROID_HOME/build-tools" -name apksigner -type f | sort -V | tail -n 1)
+          test -n "$APKSIGNER"
+          "$APKSIGNER" verify --verbose --print-certs "$APK"
 
-            if [ "$result" -eq 0 ]; then
-              exit 0
-            fi
-
-            if [ "$i" -lt 4 ]; then
-              delay=$((60 * (2 ** (i - 1))))
-              echo "Build failed (exit $result). Waiting $delay seconds before retry."
-              sleep "$delay"
-            fi
-          done
-
-          echo "APK build failed after four attempts."
-          exit 1
-
-      - name: Upload APK
+      - name: Upload signed release APK
         uses: actions/upload-artifact@v4
         with:
-          name: donut4u-apk
+          name: donut4u-signed-release-apk
           path: build/app/outputs/flutter-apk/app-release.apk
+          if-no-files-found: error
