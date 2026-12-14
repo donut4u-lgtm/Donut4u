@@ -1,3 +1,4 @@
+
 name: Build APK
 
 on:
@@ -8,6 +9,7 @@ on:
 jobs:
   build:
     runs-on: ubuntu-latest
+    timeout-minutes: 45
     steps:
       - uses: actions/checkout@v4
 
@@ -16,12 +18,18 @@ jobs:
           distribution: temurin
           java-version: '17'
 
+      # Cache Gradle distributions and downloaded Maven dependencies.
+      - name: Set up Gradle dependency cache
+        uses: gradle/actions/setup-gradle@v4
+        with:
+          cache-read-only: false
+
       - uses: subosito/flutter-action@v2
         with:
           channel: stable
           cache: true
 
-      - name: Make Gradle downloads more patient
+      - name: Configure Gradle network timeouts
         run: |
           mkdir -p ~/.gradle
           cat >> ~/.gradle/gradle.properties <<'EOF'
@@ -106,16 +114,26 @@ jobs:
           fi
           echo "No code errors found."
 
-      - name: Build release APK (tries again if a download fails)
+      - name: Build release APK with cached dependencies and backoff
         run: |
-          for i in 1 2 3; do
-            echo "Build attempt $i"
-            if flutter build apk --release; then
+          set +e
+          for i in 1 2 3 4; do
+            echo "Build attempt $i of 4"
+            flutter build apk --release
+            result=$?
+
+            if [ "$result" -eq 0 ]; then
               exit 0
             fi
-            echo "Failed. Waiting 30 seconds before trying again..."
-            sleep 30
+
+            if [ "$i" -lt 4 ]; then
+              delay=$((60 * (2 ** (i - 1))))
+              echo "Build failed (exit $result). Waiting $delay seconds before retry."
+              sleep "$delay"
+            fi
           done
+
+          echo "APK build failed after four attempts."
           exit 1
 
       - name: Upload APK
