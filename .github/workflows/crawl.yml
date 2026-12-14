@@ -3,7 +3,7 @@ name: Crawl internet
 
 on:
   schedule:
-    - cron: '0 * * * *'
+    - cron: '17 * * * *'
 
 permissions:
   contents: read
@@ -68,8 +68,8 @@ jobs:
           git config user.name "donut4u-crawler"
           git config user.email "crawler@users.noreply.github.com"
 
-          git fetch origin data
-          git checkout -B data origin/data
+          git fetch origin +refs/heads/data:refs/remotes/origin/data
+          git checkout -B data refs/remotes/origin/data
 
           cp "$RUNNER_TEMP/donut4u-output/posts.json" posts.json
           cp "$RUNNER_TEMP/donut4u-output/report.txt" report.txt
