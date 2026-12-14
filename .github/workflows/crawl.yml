@@ -31,27 +31,16 @@ jobs:
         with:
           python-version: '3.12'
 
-      - name: Run topic crawler
+      - name: Run rate-limited topic crawler
         run: |
           set -e
 
-          mkdir -p out
-
-          RUNNER_FILE="$(find . -name 'run.py' -path '*crawler*' -not -path './.git/*' | head -1)"
-
-          if [ -n "$RUNNER_FILE" ]; then
-            SCRIPT="$RUNNER_FILE"
-          else
-            SCRIPT="$(find . -name 'crawl.py' -not -path './.git/*' | head -1)"
-          fi
-
-          if [ -z "$SCRIPT" ]; then
-            echo "ERROR: No crawler file found."
+          if [ ! -f crawler/safe_run.py ]; then
+            echo "ERROR: crawler/safe_run.py is missing."
             exit 1
           fi
 
-          echo "Running crawler: $SCRIPT"
-          python3 "$SCRIPT" out/posts.json
+          python3 crawler/safe_run.py out/posts.json
 
           if [ ! -s out/posts.json ]; then
             echo "ERROR: Crawler did not produce posts.json."
