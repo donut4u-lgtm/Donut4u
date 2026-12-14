@@ -1,3 +1,4 @@
+
 import 'dart:async';
 import '../models/post.dart';
 import '../models/topic.dart';
@@ -26,7 +27,7 @@ class ManagerBot {
   void startAutoRefresh() {
     _refreshTimer?.cancel();
     _refreshAll();
-    _refreshTimer = Timer.periodic(const Duration(seconds: 60), (_) {
+    _refreshTimer = Timer.periodic(const Duration(minutes: 10), (_) {
       _refreshAll();
     });
   }
@@ -38,28 +39,48 @@ class ManagerBot {
 
   Future<void> _refreshAll() async {
     final List<Post> newPosts = [];
+
     for (final bot in _topicBots.values) {
       final posts = await bot.generateFreshContent();
       newPosts.addAll(posts);
     }
 
-    final nowFresh = newPosts.where((p) => p.isStillFresh(maxAgeMinutes: maxAgeMinutes)).toList();
-    _allFreshPosts.removeWhere((p) => !p.isStillFresh(maxAgeMinutes: maxAgeMinutes));
+    final nowFresh = newPosts
+        .where((p) => p.isStillFresh(maxAgeMinutes: maxAgeMinutes))
+        .toList();
+
+    _allFreshPosts.removeWhere(
+      (p) => !p.isStillFresh(maxAgeMinutes: maxAgeMinutes),
+    );
 
     final existingIds = _allFreshPosts.map((p) => p.id).toSet();
+
     for (final p in nowFresh) {
       if (!existingIds.contains(p.id)) {
         _allFreshPosts.add(p);
       }
     }
-    _allFreshPosts.sort((a, b) => b.createdAt.compareTo(a.createdAt));
+
+    _allFreshPosts.sort(
+      (a, b) => b.createdAt.compareTo(a.createdAt),
+    );
   }
 
   List<Post> getFreshPosts({String? topicId}) {
-    _allFreshPosts.removeWhere((p) => !p.isStillFresh(maxAgeMinutes: maxAgeMinutes));
-    if (topicId == null) return List.unmodifiable(_allFreshPosts);
+    _allFreshPosts.removeWhere(
+      (p) => !p.isStillFresh(maxAgeMinutes: maxAgeMinutes),
+    );
+
+    if (topicId == null) {
+      return List.unmodifiable(_allFreshPosts);
+    }
+
     return List.unmodifiable(
-      _allFreshPosts.where((p) => p.topic.toLowerCase() == topicId.toLowerCase()).toList(),
+      _allFreshPosts
+          .where(
+            (p) => p.topic.toLowerCase() == topicId.toLowerCase(),
+          )
+          .toList(),
     );
   }
 
@@ -69,11 +90,13 @@ class ManagerBot {
 
   Map<String, String> getBotStatus() {
     final status = <String, String>{};
+
     for (final entry in _topicBots.entries) {
       status[entry.key] = entry.value.lastGeneratedAt != null
           ? 'Active – last: ${entry.value.lastGeneratedAt}'
           : 'Idle';
     }
+
     return status;
   }
 }
