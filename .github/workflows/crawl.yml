@@ -1,87 +1,45 @@
 
-name: Crawl internet
+name: Crawler code checks
 
 on:
-  schedule:
-    - cron: '17 * * * *'
+  push:
+    branches:
+      - main
+    paths:
+      - "crawler/**"
+      - ".github/workflows/crawl.yml"
+  pull_request:
+    branches:
+      - main
+    paths:
+      - "crawler/**"
+      - ".github/workflows/crawl.yml"
 
 permissions:
   contents: read
 
 concurrency:
-  group: donut4u-crawler
-  cancel-in-progress: false
+  group: crawler-code-checks-${{ github.ref }}
+  cancel-in-progress: true
 
 jobs:
-  crawl:
+  validate:
     runs-on: ubuntu-latest
-    timeout-minutes: 20
-
-    permissions:
-      contents: write
+    timeout-minutes: 5
 
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
-        with:
-          persist-credentials: true
 
       - name: Set up Python
         uses: actions/setup-python@v5
         with:
-          python-version: '3.12'
+          python-version: "3.12"
 
-      - name: Run rate-limited topic crawler
+      - name: Verify crawler files
         run: |
           set -e
-
-          if [ ! -f crawler/safe_run.py ]; then
-            echo "ERROR: crawler/safe_run.py is missing."
-            exit 1
-          fi
-
-          python3 crawler/safe_run.py out/posts.json
-
-          if [ ! -s out/posts.json ]; then
-            echo "ERROR: Crawler did not produce posts.json."
-            exit 1
-          fi
-
-      - name: Prepare publishing files
-        run: |
-          set -e
-
-          mkdir -p "$RUNNER_TEMP/donut4u-output"
-
-          cp out/posts.json "$RUNNER_TEMP/donut4u-output/posts.json"
-
-          if [ -f out/report.txt ]; then
-            cp out/report.txt "$RUNNER_TEMP/donut4u-output/report.txt"
-          else
-            echo "No report generated." > "$RUNNER_TEMP/donut4u-output/report.txt"
-          fi
-
-      - name: Publish changed content safely
-        run: |
-          set -e
-
-          git config user.name "donut4u-crawler"
-          git config user.email "crawler@users.noreply.github.com"
-
-          git fetch origin +refs/heads/data:refs/remotes/origin/data
-          git checkout -B data refs/remotes/origin/data
-
-          cp "$RUNNER_TEMP/donut4u-output/posts.json" posts.json
-          cp "$RUNNER_TEMP/donut4u-output/report.txt" report.txt
-
-          git add posts.json report.txt
-
-          if git diff --cached --quiet; then
-            echo "No content changes. Publishing skipped."
-            exit 0
-          fi
-
-          git commit -m "Update crawler content"
-          git push origin HEAD:data
-
-          echo "Crawler content published successfully."
+          test -f crawler/run.py
+          test -f crawler/safe_run.py
+          python -m py_compile crawler/run.py crawler/safe_run.py
+          echo "Crawler syntax checks passed."
