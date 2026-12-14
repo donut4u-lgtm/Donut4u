@@ -1,5 +1,5 @@
 
-name: Build Donut4U Test APK
+name: Build Donut4U Installable APK
 
 on:
   workflow_dispatch:
@@ -26,26 +26,28 @@ jobs:
           channel: stable
           cache: true
 
-      - name: Generate fresh Android project
+      - name: Generate Android project
         run: |
           flutter create --platforms=android --org com.donut4u --project-name app "$RUNNER_TEMP/generated"
           rm -rf android
           mv "$RUNNER_TEMP/generated/android" android
 
-      - name: Configure Android
+      - name: Configure Android and launcher icon
         run: |
+          python3 -m pip install --user cairosvg
           python3 - <<'PY'
           import pathlib
           import re
+          import cairosvg
 
           root = pathlib.Path("android")
           build = root / "app" / "build.gradle.kts"
           t = build.read_text()
 
           t = re.sub(r'minSdk\s*=\s*flutter\.minSdkVersion', 'minSdk = 24', t)
+          t = re.sub(r'applicationId = "[^"]+"', 'applicationId = "com.donut4u.app"', t)
 
           if 'isCoreLibraryDesugaringEnabled' not in t:
-              assert 'compileOptions {' in t
               t = t.replace(
                   'compileOptions {',
                   'compileOptions {\n        isCoreLibraryDesugaringEnabled = true',
@@ -53,50 +55,73 @@ jobs:
               )
 
           if 'coreLibraryDesugaring(' not in t:
-              t += '''
-          dependencies {
-              coreLibraryDesugaring("com.android.tools:desugar_jdk_libs:2.1.4")
-          }
-          '''
+              t += '\ndependencies {\n    coreLibraryDesugaring("com.android.tools:desugar_jdk_libs:2.1.4")\n}\n'
 
           build.write_text(t)
 
           manifest = root / "app" / "src" / "main" / "AndroidManifest.xml"
-          t = manifest.read_text()
+          m = manifest.read_text()
+
           permissions = '''
               <uses-permission android:name="android.permission.INTERNET"/>
               <uses-permission android:name="android.permission.CAMERA"/>
               <uses-permission android:name="android.permission.POST_NOTIFICATIONS"/>
           '''
-          if "android.permission.INTERNET" not in t:
-              t = re.sub(
-                  r'(<manifest[^>]*>)',
-                  lambda m: m.group(1) + permissions,
-                  t,
-                  count=1
-              )
-          t = t.replace('android:label="app"', 'android:label="Donut4U"')
-          manifest.write_text(t)
+
+          if "android.permission.INTERNET" not in m:
+              m = re.sub(r'(<manifest[^>]*>)', lambda x: x.group(1) + permissions, m, count=1)
+
+          m = m.replace('android:label="app"', 'android:label="Donut4U"')
+          manifest.write_text(m)
+
+          icon_svg = pathlib.Path("assets/icons/donut4u_launcher.svg")
+          icon_png = pathlib.Path("assets/icons/donut4u_launcher.png")
+
+          if not icon_svg.is_file():
+              raise SystemExit("Missing Donut4U launcher SVG")
+
+          cairosvg.svg2png(
+              url=str(icon_svg),
+              write_to=str(icon_png),
+              output_width=1024,
+              output_height=1024
+          )
           PY
 
-      - name: Install dependencies
-        run: flutter pub get
+          cat > flutter_launcher_icons.yaml <<'YAML'
+          flutter_launcher_icons:
+            android: true
+            ios: false
+            image_path: assets/icons/donut4u_launcher.png
+            adaptive_icon_background: "#FFFFFF"
+            adaptive_icon_foreground: assets/icons/donut4u_launcher.png
+            min_sdk_android: 24
+          YAML
+
+      - name: Install dependencies and generate launcher icons
+        run: |
+          flutter pub add --dev flutter_launcher_icons:^0.14.4
+          flutter pub get
+          dart run flutter_launcher_icons
 
       - name: Analyze project
         run: flutter analyze --no-fatal-infos --no-fatal-warnings
 
-      - name: Build installable test APK
+      - name: Build debug APK
         run: flutter build apk --debug
 
       - name: Verify APK
         run: |
           APK="build/app/outputs/flutter-apk/app-debug.apk"
           test -s "$APK"
+          AAPT="$ANDROID_HOME/build-tools/$(ls "$ANDROID_HOME/build-tools" | sort -V | tail -1)/aapt"
+          "$AAPT" dump badging "$APK" | grep "package: name='com.donut4u.app'"
+          "$AAPT" dump badging "$APK" | grep "application-label:'Donut4U'"
           ls -lh "$APK"
 
-      - name: Upload test APK
+      - name: Upload APK
         uses: actions/upload-artifact@v4
         with:
-          name: donut4u-test-apk
+          name: donut4u-installable-apk
           path: build/app/outputs/flutter-apk/app-debug.apk
           if-no-files-found: error
