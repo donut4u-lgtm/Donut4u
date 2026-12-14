@@ -12,35 +12,112 @@ jobs:
     timeout-minutes: 45
 
     steps:
-      - name: Checkout
-        uses: actions/checkout@v4
+      - uses: actions/checkout@v4
 
-      - name: Setup Java
-        uses: actions/setup-java@v4
+      - uses: actions/setup-java@v4
         with:
           distribution: temurin
           java-version: '17'
 
-      - name: Setup Gradle
-        uses: gradle/actions/setup-gradle@v4
+      - uses: gradle/actions/setup-gradle@v4
 
-      - name: Setup Flutter
-        uses: subosito/flutter-action@v2
+      - uses: subosito/flutter-action@v2
         with:
           channel: stable
           cache: true
+
+      - name: Generate fresh Android project
+        run: |
+          mkdir -p "$RUNNER_TEMP/firebase"
+          if [ -f "android/app/google-services.json" ]; then
+            cp android/app/google-services.json "$RUNNER_TEMP/firebase/"
+          elif [ -f "android/app/google-services (2).json" ]; then
+            cp "android/app/google-services (2).json" "$RUNNER_TEMP/firebase/google-services.json"
+          fi
+
+          flutter create --platforms=android --org com.donut4u --project-name app "$RUNNER_TEMP/generated"
+          rm -rf android
+          mv "$RUNNER_TEMP/generated/android" android
+
+          if [ -f "$RUNNER_TEMP/firebase/google-services.json" ]; then
+            cp "$RUNNER_TEMP/firebase/google-services.json" android/app/google-services.json
+          fi
+
+      - name: Configure Android and Firebase
+        run: |
+          python3 - <<'PY'
+          import pathlib
+          import re
+
+          root = pathlib.Path("android")
+
+          settings = root / "settings.gradle.kts"
+          t = settings.read_text()
+          assert 'id("org.jetbrains.kotlin.android")' in t
+          t = t.replace(
+              'id("org.jetbrains.kotlin.android")',
+              'id("com.google.gms.google-services") version "4.4.2" apply false\n    id("org.jetbrains.kotlin.android")',
+              1
+          )
+          settings.write_text(t)
+
+          build = root / "app" / "build.gradle.kts"
+          t = build.read_text()
+          assert 'id("dev.flutter.flutter-gradle-plugin")' in t
+          t = t.replace(
+              'id("dev.flutter.flutter-gradle-plugin")',
+              'id("dev.flutter.flutter-gradle-plugin")\n    id("com.google.gms.google-services")',
+              1
+          )
+          t = re.sub(r'minSdk\s*=\s*flutter\.minSdkVersion', 'minSdk = 24', t)
+
+          assert 'compileOptions {' in t
+          t = t.replace(
+              'compileOptions {',
+              'compileOptions {\n        isCoreLibraryDesugaringEnabled = true',
+              1
+          )
+
+          t += '''
+          dependencies {
+              coreLibraryDesugaring("com.android.tools:desugar_jdk_libs:2.1.4")
+          }
+          '''
+          build.write_text(t)
+
+          manifest = root / "app" / "src" / "main" / "AndroidManifest.xml"
+          t = manifest.read_text()
+          permissions = '''
+              <uses-permission android:name="android.permission.INTERNET"/>
+              <uses-permission android:name="android.permission.CAMERA"/>
+              <uses-permission android:name="android.permission.POST_NOTIFICATIONS"/>
+          '''
+          t = re.sub(
+              r'(<manifest[^>]*>)',
+              lambda m: m.group(1) + permissions,
+              t,
+              count=1
+          )
+          t = t.replace('android:label="app"', 'android:label="Donut4U"')
+          manifest.write_text(t)
+          PY
 
       - name: Install dependencies
         run: flutter pub get
 
       - name: Analyze project
-        run: |
-          flutter analyze --no-fatal-infos --no-fatal-warnings
+        run: flutter analyze --no-fatal-infos --no-fatal-warnings
 
-      - name: Build test APK
+      - name: Build installable test APK
         run: flutter build apk --debug
 
-      - name: Upload APK
+      - name: Verify APK
+        run: |
+          APK="build/app/outputs/flutter-apk/app-debug.apk"
+          test -s "$APK"
+          ls -lh "$APK"
+
+      - name: Upload test APK
         uses: actions/upload-artifact@v4
         with:
           name: donut4u-test-apk
