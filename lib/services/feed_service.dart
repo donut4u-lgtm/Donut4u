@@ -1,3 +1,4 @@
+
 import 'dart:async';
 import 'package:flutter/foundation.dart';
 import '../models/post.dart';
@@ -57,7 +58,7 @@ class FeedService extends ChangeNotifier {
     _data.initialize();
     _loadUserPosts();
     _refreshAll();
-    _timer = Timer.periodic(const Duration(seconds: 60), (_) {
+    _timer = Timer.periodic(const Duration(minutes: 10), (_) {
       _tick();
     });
   }
