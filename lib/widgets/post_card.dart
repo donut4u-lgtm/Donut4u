@@ -5,6 +5,7 @@ import 'package:flutter/material.dart';
 import '../models/post.dart';
 import '../screens/article_screen.dart';
 import 'comment_count.dart';
+import 'like_button.dart';
 
 // Photos posted by users are saved inside the post (data:image/...;base64,...).
 // Decode each one only once.
@@ -167,7 +168,7 @@ class PostCard extends StatelessWidget {
               const SizedBox(height: 10),
               Row(
                 children: [
-                  _action(Icons.favorite_border, '${post.likes}'),
+                  LikeButton(post: post),
                   const SizedBox(width: 16),
                   CommentCount(post: post),
                   const Spacer(),
