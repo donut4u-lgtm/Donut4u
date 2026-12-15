@@ -126,6 +126,36 @@ jobs:
           }
           """
 
+          # Connect Firebase (accounts, shared posts and comments)
+          config = pathlib.Path("google-services.json")
+          if not config.is_file():
+              raise SystemExit("ERROR: google-services.json is missing")
+          (root / "app" / "google-services.json").write_bytes(config.read_bytes())
+
+          def add_plugin(text, line, name):
+              new_text, found = re.subn(
+                  r'(?m)^([ \t]*)(id\("com\.android\.application"\).*)$',
+                  lambda m: m.group(0) + "\n" + m.group(1) + line,
+                  text,
+                  count=1
+              )
+              if not found:
+                  raise SystemExit("ERROR: plugins block not found in " + name)
+              return new_text
+
+          content = add_plugin(
+              content,
+              'id("com.google.gms.google-services")',
+              "app/build.gradle.kts"
+          )
+
+          settings = root / "settings.gradle.kts"
+          settings.write_text(add_plugin(
+              settings.read_text(),
+              'id("com.google.gms.google-services") version "4.6.0" apply false',
+              "settings.gradle.kts"
+          ))
+
           build.write_text(content)
 
           # Skip the Android lint check, it crashes on the build server
