@@ -1,4 +1,3 @@
-
 #!/usr/bin/env python3
 """Donut4U rate-limited crawler launcher with redirect-aware robots checks."""
 
@@ -25,6 +24,10 @@ DEFAULT_HOST_INTERVAL = 1.0
 ROBOTS_TIMEOUT = 10
 MAX_CANDIDATES_PER_TOPIC = 10
 MAX_EXTRA_PER_TOPIC = 5
+# The slow, polite pace needs more time to reach all 12 topics.
+# Keep BUDGET below the 20 minute limit in crawl.yml.
+SEARCH_SECONDS = 14 * 60
+TOTAL_BUDGET_SECONDS = 17 * 60
 
 _original_executor = concurrent.futures.ThreadPoolExecutor
 _original_urlopen = urllib.request.urlopen
@@ -323,6 +326,8 @@ def main():
     crawl = namespace["crawl"]
 
     crawl.CANDIDATES_PER_TOPIC = MAX_CANDIDATES_PER_TOPIC
+    crawl.COLLECT_SECONDS = SEARCH_SECONDS
+    crawl.BUDGET_SECONDS = TOTAL_BUDGET_SECONDS
     namespace["EXTRA_MAX_PER_TOPIC"] = MAX_EXTRA_PER_TOPIC
 
     report_path = os.path.join(
