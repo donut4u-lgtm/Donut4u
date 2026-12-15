@@ -33,6 +33,62 @@ jobs:
       - name: Collect news
         run: python3 crawler/safe_run.py out/posts.json
 
+      - name: Keep old news in empty sections
+        run: |
+          set -e
+          git fetch -q --depth=1 origin data
+          git show FETCH_HEAD:posts.json > previous.json
+          # Yesterday's full list, used only for sections that are empty
+          git fetch -q --depth=1 origin 2b43770600d1c17667abf74e2d2ec17500200119 \
+            && git show FETCH_HEAD:posts.json > backup.json || true
+
+          python3 - <<'PY'
+          import json
+          import os
+          import re
+
+          def load(path):
+              if not os.path.exists(path) or os.path.getsize(path) == 0:
+                  return []
+              with open(path, encoding="utf-8") as f:
+                  return json.load(f)["posts"]
+
+          def key(p):
+              return re.sub(r"[^a-z0-9]", "", p["title"].lower())[:60] or p["url"]
+
+          with open("out/posts.json", encoding="utf-8") as f:
+              data = json.load(f)
+
+          posts = []
+          seen = set()
+
+          def add(items):
+              for p in items:
+                  if key(p) not in seen:
+                      seen.add(key(p))
+                      posts.append(p)
+
+          add(data["posts"])
+          add(load("previous.json"))
+          filled = {p["topicId"] for p in posts}
+          add([p for p in load("backup.json") if p["topicId"] not in filled])
+
+          posts.sort(key=lambda p: p["published"], reverse=True)
+          count = {}
+          final = []
+          for p in posts:
+              topic = p["topicId"]
+              count[topic] = count.get(topic, 0) + 1
+              if count[topic] <= 40:
+                  final.append(p)
+
+          data["posts"] = final
+          data["count"] = len(final)
+          with open("out/posts.json", "w", encoding="utf-8") as f:
+              json.dump(data, f, ensure_ascii=False)
+          print(len(final), "posts", count)
+          PY
+
       - name: Publish to data branch
         env:
           GH_TOKEN: ${{ github.token }}
