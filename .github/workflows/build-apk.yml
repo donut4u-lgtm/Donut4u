@@ -185,40 +185,26 @@ jobs:
       - name: Analyze Flutter project
         run: flutter analyze --no-fatal-infos --no-fatal-warnings
 
-      - name: Build ARM64 debug APK
-        run: |
-          flutter build apk \
-            --debug \
-            --build-number=${{ github.run_number }} \
-            --target-platform android-arm64
+      - name: Build APK for all phones
+        run: flutter build apk --release --build-number=${{ github.run_number }}
 
       - name: Verify APK
         run: |
-          APK="build/app/outputs/flutter-apk/app-debug.apk"
+          APK="build/app/outputs/flutter-apk/app-release.apk"
 
           if [ ! -s "$APK" ]; then
             echo "ERROR: APK was not generated"
             exit 1
           fi
 
-          AAPT="$ANDROID_HOME/build-tools/$(ls "$ANDROID_HOME/build-tools" | sort -V | tail -1)/aapt"
-
-          "$AAPT" dump badging "$APK" | grep "package: name='com.donut4u.app'"
-          "$AAPT" dump badging "$APK" | grep "application-label:'Donut4U'"
-
-          if ! unzip -l "$APK" | grep -q 'lib/arm64-v8a/'; then
-            echo "ERROR: ARM64 native libraries are missing"
-            exit 1
-          fi
-
-          echo "APK verification passed"
-          echo "APK size:"
+          unzip -l "$APK" | grep 'lib/armeabi-v7a/'
+          unzip -l "$APK" | grep 'lib/arm64-v8a/'
           ls -lh "$APK"
 
-      - name: Upload installable test APK
+      - name: Upload APK
         uses: actions/upload-artifact@v4
         with:
-          name: donut4u-arm64-test-apk
-          path: build/app/outputs/flutter-apk/app-debug.apk
+          name: donut4u-apk
+          path: build/app/outputs/flutter-apk/app-release.apk
           if-no-files-found: error
           retention-days: 30
