@@ -107,7 +107,7 @@ jobs:
 
           content = re.sub(
               r'applicationId\s*=\s*"[^"]+"',
-              'applicationId = "com.donut4u.social"',
+              'applicationId = "com.donut4u.app"',
               content
           )
 
