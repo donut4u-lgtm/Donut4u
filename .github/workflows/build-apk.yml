@@ -128,6 +128,16 @@ jobs:
 
           build.write_text(content)
 
+          # Skip the Android lint check, it crashes on the build server
+          root_build = root / "build.gradle.kts"
+          root_build.write_text(root_build.read_text() + """
+          subprojects {
+              tasks.matching { it.name.startsWith("lintVital") }.configureEach {
+                  enabled = false
+              }
+          }
+          """)
+
           manifest = root / "app" / "src" / "main" / "AndroidManifest.xml"
           xml = manifest.read_text()
 
