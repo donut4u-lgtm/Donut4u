@@ -7,7 +7,7 @@ on:
     paths:
       - '.github/workflows/crawl.yml'
   schedule:
-    - cron: '13 */2 * * *'
+    - cron: '27 * * * *'
 
 permissions:
   contents: write
