@@ -21,22 +21,19 @@ BOT_UA = (
 MAX_WORKERS = 2
 GLOBAL_REQUEST_INTERVAL = 0.5
 DEFAULT_HOST_INTERVAL = 1.0
-ROBOTS_TIMEOUT = 10
+ROBOTS_TIMEOUT = 6
 MAX_CANDIDATES_PER_TOPIC = 40
 MAX_EXTRA_PER_TOPIC = 15
 # The slow, polite pace needs more time to reach all 12 topics.
-# Keep BUDGET below the 20 minute limit in crawl.yml.
-SEARCH_SECONDS = 14 * 60
-TOTAL_BUDGET_SECONDS = 17 * 60
+# Keep BUDGET below the 35 minute limit in crawl.yml.
+SEARCH_SECONDS = 20 * 60
+TOTAL_BUDGET_SECONDS = 30 * 60
 
 # More Philippine news feeds for each topic (all public RSS feeds).
 # The report.txt of each run shows which ones work. Remove dead ones.
 MORE_FEEDS = {
     "balita": [
         ("Inquirer Full", "https://www.inquirer.net/fullfeed/"),
-        ("Inquirer Latest", "https://newsinfo.inquirer.net/category/latest-stories/feed"),
-        ("Inquirer Nation", "https://newsinfo.inquirer.net/category/inquirer-headlines/nation/feed"),
-        ("Inquirer Metro", "https://newsinfo.inquirer.net/category/inquirer-headlines/metro/feed"),
         ("Inquirer Global Nation", "https://globalnation.inquirer.net/feed"),
         ("Philstar World", "https://www.philstar.com/rss/world"),
         ("Pilipino Star Bansa", "https://www.philstar.com/rss/pilipino-star-ngayon/bansa"),
@@ -50,7 +47,6 @@ MORE_FEEDS = {
         ("Our Daily News", "https://ourdailynewsonline.com/feed/"),
     ],
     "lokal": [
-        ("Inquirer Regions", "https://newsinfo.inquirer.net/category/latest-stories/regions-latest-stories/feed"),
         ("Cebu Daily News", "https://cebudailynews.inquirer.net/feed"),
         ("Pilipino Star Probinsiya", "https://www.philstar.com/rss/pilipino-star-ngayon/probinsiya"),
         ("The Freeman", "https://www.philstar.com/rss/the-freeman"),
@@ -61,12 +57,10 @@ MORE_FEEDS = {
         ("Punto Central Luzon", "https://punto.com.ph/feed/"),
         ("Metro Cebu News", "https://metrocebu.news/feed/"),
         ("Summit Express", "https://feeds.feedburner.com/TheSummitExpress"),
-        ("Sunday Punch", "https://punch.dagupan.com/feed/"),
     ],
     "bago": [
         ("Inquirer Business", "https://business.inquirer.net/feed"),
         ("Philstar Business", "https://www.philstar.com/rss/business"),
-        ("Inquirer Economy", "https://business.inquirer.net/category/latest-stories/economy/feed"),
     ],
     "viral": [
         ("Get Real Philippines", "https://www.getrealphilippines.com/feed/"),
@@ -81,25 +75,19 @@ MORE_FEEDS = {
     "uso": [
         ("Interaksyon Hobbies", "https://interaksyon.philstar.com/hobbies-interests/feed/"),
         ("Manila Shopper", "https://www.manilashopper.com/feeds/posts/default?alt=rss"),
-        ("Inquirer Tourism", "https://business.inquirer.net/category/latest-stories/tourism-and-transportation/feed"),
     ],
     "libangan": [
         ("Pilipino Star Showbiz", "https://www.philstar.com/rss/pilipino-star-ngayon/showbiz"),
         ("Rappler Entertainment", "https://www.rappler.com/entertainment/feed/"),
         ("Manila Times Entertainment", "https://www.manilatimes.net/entertainment-lifestyle/feed"),
-        ("Inquirer Movies", "https://entertainment.inquirer.net/category/latest-stories/movies/feed"),
-        ("Inquirer Indie Films", "https://entertainment.inquirer.net/category/latest-stories/indie-films/feed"),
-        ("Brigada Showbiz", "https://www.brigadanews.ph/category/showbiz/feed/"),
         ("Eagle News Entertainment", "https://www.eaglenews.ph/category/entertainment/feed/"),
         ("Manila Concert Scene", "https://mnlconcertscene.com/feed/"),
-        ("ABS-CBN", "https://www.abs-cbn.com/feed"),
     ],
     "chika": [
         ("Starmometer", "https://starmometer.com/feed/"),
         ("Wazzup Entertainment", "https://www.wazzup.ph/category/entertainment/feed/"),
         ("Buzzsetter", "https://buzzsetter.com/category/entertainment/feed/"),
         ("Interaksyon Celebrities", "https://interaksyon.philstar.com/celebrities/feed/"),
-        ("Rod Magaru", "https://rodmagaru.com/feed/"),
         ("Flow Galindez", "https://www.flowgalindez.com/category/entertainment/feed/"),
         ("Ryan San Juan", "https://www.ryansanjuan.com/category/entertainment/feed/"),
         ("LionhearTV", "https://www.lionheartv.net/feed/"),
@@ -107,12 +95,6 @@ MORE_FEEDS = {
     "sports": [
         ("Rappler Sports", "https://www.rappler.com/sports/feed/"),
         ("Manila Times Sports", "https://www.manilatimes.net/sports/feed"),
-        ("Inquirer PBA", "https://pba.inquirer.net/feed"),
-        ("Inquirer Basketball", "https://sports.inquirer.net/category/latest-stories/basketball/feed"),
-        ("Inquirer Volleyball", "https://sports.inquirer.net/category/latest-stories/volleyball/feed"),
-        ("Inquirer Football", "https://sports.inquirer.net/category/latest-stories/football/feed"),
-        ("Inquirer Boxing MMA", "https://sports.inquirer.net/category/latest-stories/boxing-mma/feed"),
-        ("Inquirer Other Sports", "https://sports.inquirer.net/category/other-sports/feed"),
         ("Pilipino Star Palaro", "https://www.philstar.com/rss/pilipino-star-ngayon/palaro"),
         ("Tiebreaker Times", "https://tiebreakertimes.com.ph/feed"),
         ("Sports Bytes", "https://sportsbytes.com.ph/feed/"),
@@ -129,28 +111,18 @@ MORE_FEEDS = {
         ("Sunday Punch Sports", "https://punch.dagupan.com/category/sports/feed/"),
     ],
     "tekno": [
-        ("Rappler Technology", "https://rappler.com/technology/feed"),
         ("BusinessWorld Technology", "https://bworldonline.com/technology/feed"),
-        ("Inquirer Esports", "https://esports.inquirer.net/feed"),
-        ("Inquirer Tech Headlines", "https://technology.inquirer.net/category/headlines/feed"),
-        ("Inquirer How To", "https://technology.inquirer.net/category/how-to/feed"),
         ("Unbox PH", "https://unbox.ph/feed"),
-        ("NoypiGeeks", "https://noypigeeks.com/feed"),
-        ("TechnoBaboy", "https://technobaboy.com/feed"),
         ("TechPinas", "https://feeds.feedburner.com/Techpinas"),
         ("Gizguide", "https://www.gizguide.com/feeds/posts/default?alt=rss"),
-        ("GadgetMatch", "https://gadgetmatch.com/feed"),
         ("Gadgets Magazine", "https://gadgetsmagazine.com.ph/feed"),
         ("Gadget Pilipinas", "https://gadgetpilipinas.net/feed"),
         ("Back End News", "https://backendnews.net/feed"),
-        ("Newsbytes PH", "https://newsbytes.ph/feed"),
         ("REVU Philippines", "https://revu.com.ph/feed"),
         ("Technophile PH", "https://technophileph.com/feed"),
         ("Tech Patrol", "https://techpatrl.com/feed"),
-        ("TechBeatPH", "https://techbeatph.com/feed"),
         ("Jam Online Gaming", "https://jamonline.ph/feed"),
         ("Davao Geek Hub", "https://davaogeekhub.com/feed"),
-        ("Pinoy Techno Guide", "https://pinoytechnoguide.com/feed"),
     ],
 }
 
