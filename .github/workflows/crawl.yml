@@ -11,6 +11,7 @@ on:
 
 permissions:
   contents: write
+  actions: write
 
 concurrency:
   group: donut4u-crawler
@@ -103,3 +104,18 @@ jobs:
           git add posts.json report.txt
           git commit -qm "crawl $(date -u +%Y-%m-%dT%H:%M:%SZ)"
           git push -qf "https://x-access-token:${GH_TOKEN}@github.com/${GITHUB_REPOSITORY}.git" data
+
+  next:
+    # After each run, wait 40 minutes, then start the next run by itself.
+    needs: crawl
+    if: ${{ always() }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 50
+    steps:
+      - name: Wait, then start the next crawl
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -e
+          sleep 2400
+          gh workflow run crawl.yml --repo "${GITHUB_REPOSITORY}" --ref "${GITHUB_REF_NAME}"
