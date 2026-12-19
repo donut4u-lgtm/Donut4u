@@ -1,0 +1,1063 @@
+Searching done after 842s
+Opening 1410 pages...
+Google links opened: 0 ok, 0 failed
+
+=== REPORT ===
+dropped (no picture / adult / off-topic): 527
+Viral     candidates=120 -> posts= 16 (videos/stories=15)
+           google: 0 items (0 requests ok)
+           bing: 1 items (4 requests ok)
+           Rappler: 10 items (1 requests ok)
+           GMA News: 15 items (1 requests ok)
+           Inquirer Lifestyle: 40 items (1 requests ok)
+           Get Real Philippines: 5 items (1 requests ok)
+           Wazzup PH: 10 items (1 requests ok)
+           Pinoystop: 10 items (1 requests ok)
+           Interaksyon Trends: 10 items (1 requests ok)
+           Interaksyon Rumor Cop: 10 items (1 requests ok)
+           bing_web "viral Pinoy ngayon": 0 pages
+           duck_web "viral Pinoy ngayon": 0 pages
+           bing_web "netizens viral Philippines": 0 pages
+           duck_web "netizens viral Philippines": 0 pages
+           YouTube KMJS: channel not found
+           YouTube Rappler: channel not found
+           YouTube search "viral pinoy": HTTP 0
+           YouTube search "viral video philippines": HTTP 0
+           EXTRA Reddit search: HTTP 0, 0 items
+           EXTRA Reddit search: HTTP 0, 0 items
+           EXTRA Reddit Philippines: HTTP 0, 0 items
+           EXTRA WordPress #pinoyviral: HTTP 0, 0 items
+           EXTRA Tumblr #pinoyviral: HTTP 403, 0 items
+           EXTRA Medium #pinoyviral: HTTP 200, 0 items
+           EXTRA Mastodon #pinoyviral: HTTP 200, 0 items
+           EXTRA WordPress #viralph: HTTP 0, 0 items
+           EXTRA Tumblr #viralph: HTTP 403, 0 items
+           EXTRA Medium #viralph: HTTP 200, 0 items
+           EXTRA Mastodon #viralph: HTTP 200, 1 items
+           EXTRA WordPress #philippines: HTTP 0, 0 items
+           EXTRA Tumblr #philippines: HTTP 403, 0 items
+           EXTRA Medium #philippines: HTTP 200, 10 items
+           EXTRA Mastodon #philippines: HTTP 200, 30 items
+           EXTRA WordPress #viral: HTTP 0, 0 items
+           EXTRA Tumblr #viral: HTTP 403, 0 items
+           EXTRA Medium #viral: HTTP 200, 10 items
+           EXTRA Mastodon #viral: HTTP 200, 30 items
+           EXTRA WordPress #pinoy: HTTP 0, 0 items
+           EXTRA Tumblr #pinoy: HTTP 403, 0 items
+           EXTRA Medium #pinoy: HTTP 200, 10 items
+           EXTRA Mastodon #pinoy: HTTP 200, 30 items
+           EXTRA WordPress #pinay: HTTP 0, 0 items
+           EXTRA Tumblr #pinay: HTTP 403, 0 items
+           EXTRA Medium #pinay: HTTP 200, 7 items
+           EXTRA Mastodon #pinay: HTTP 200, 30 items
+           EXTRA WordPress #filipino: HTTP 0, 0 items
+           EXTRA Tumblr #filipino: HTTP 403, 0 items
+           EXTRA Medium #filipino: HTTP 200, 10 items
+           EXTRA Mastodon #filipino: HTTP 200, 30 items
+           EXTRA WordPress #tagalog: HTTP 0, 0 items
+           EXTRA Tumblr #tagalog: HTTP 403, 0 items
+           EXTRA Medium #tagalog: HTTP 200, 10 items
+           EXTRA Mastodon #tagalog: HTTP 200, 30 items
+           EXTRA WordPress #pilipinas: HTTP 0, 0 items
+           EXTRA Tumblr #pilipinas: HTTP 403, 0 items
+           EXTRA Medium #pilipinas: HTTP 200, 10 items
+           EXTRA Mastodon #pilipinas: HTTP 200, 30 items
+           EXTRA WordPress #pinoyblog: HTTP 0, 0 items
+           EXTRA Tumblr #pinoyblog: HTTP 403, 0 items
+           EXTRA Medium #pinoyblog: HTTP 200, 0 items
+           EXTRA Mastodon #pinoyblog: HTTP 200, 0 items
+           EXTRA WordPress #kwentongpinoy: HTTP 0, 0 items
+           EXTRA Tumblr #kwentongpinoy: HTTP 403, 0 items
+           EXTRA Medium #kwentongpinoy: HTTP 200, 0 items
+           EXTRA Mastodon #kwentongpinoy: HTTP 200, 0 items
+           EXTRA web bing_web "bagong uso Pinoy viral": 0 pages
+           EXTRA web duck_web "bagong uso Pinoy viral": 0 pages
+           EXTRA web bing_web "sumikat na sayaw TikTok Pinoy": 0 pages
+           EXTRA web duck_web "sumikat na sayaw TikTok Pinoy": 0 pages
+           EXTRA web bing_web "viral challenge Pilipinas": 0 pages
+           EXTRA web duck_web "viral challenge Pilipinas": 0 pages
+           EXTRA web bing_web "viral sa Pilipinas": 0 pages
+           EXTRA web duck_web "viral sa Pilipinas": 0 pages
+           EXTRA web bing_web "pinag-usapan sa social media Pilipinas": 0 pages
+           EXTRA web duck_web "pinag-usapan sa social media Pilipinas": 0 pages
+           EXTRA web bing_web "viral video Pinoy": 0 pages
+           EXTRA web duck_web "viral video Pinoy": 0 pages
+           EXTRA web bing_web "kumakalat sa social media Pilipinas": 0 pages
+           EXTRA web duck_web "kumakalat sa social media Pilipinas": 0 pages
+           EXTRA web bing_web "netizens react viral Pinoy": 0 pages
+           EXTRA web duck_web "netizens react viral Pinoy": 0 pages
+           EXTRA web bing_web "trending sa Pinoy ngayon": 0 pages
+           EXTRA web duck_web "trending sa Pinoy ngayon": 0 pages
+           EXTRA web bing_web "bagong uso ngayon sa mga Pinoy": 0 pages
+           EXTRA web duck_web "bagong uso ngayon sa mga Pinoy": 0 pages
+           EXTRA web bing_web "patok na patok sa mga Pinoy": 0 pages
+           EXTRA web duck_web "patok na patok sa mga Pinoy": 0 pages
+           EXTRA web bing_web "new craze Philippines": 0 pages
+           EXTRA web duck_web "new craze Philippines": 0 pages
+           EXTRA web bing_web "latest viral gadget Philippines": 0 pages
+           EXTRA web duck_web "latest viral gadget Philippines": 0 pages
+           EXTRA web bing_web "bagong labas na pinag-uusapan": 0 pages
+           EXTRA web duck_web "bagong labas na pinag-uusapan": 0 pages
+           EXTRA web bing_web "pumatok sa Pinoy": 0 pages
+           EXTRA web duck_web "pumatok sa Pinoy": 0 pages
+           EXTRA web bing_web "everyone is talking about Philippines": 0 pages
+           EXTRA web duck_web "everyone is talking about Philippines": 0 pages
+           EXTRA viral: 12 top songs
+           EXTRA viral: 12 song videos
+           EXTRA https://api.piped.private.coffee trending: 15 videos
+           EXTRA videos "viral pinoy": https://api.piped.private.coffee HTTP 200, 3 videos
+           EXTRA videos "viral video philippines": https://api.piped.private.coffee HTTP 200, 2 videos
+           EXTRA added 80 posts from the wider internet
+Haha      candidates=107 -> posts=  6 (videos/stories=6)
+           google: 0 items (0 requests ok)
+           bing: 0 items (5 requests ok)
+           Inquirer Lifestyle: 40 items (1 requests ok)
+           Rappler: 10 items (1 requests ok)
+           Inquirer Comics: 40 items (1 requests ok)
+           bing_web "nakakatawang kwento Pinoy": 0 pages
+           duck_web "nakakatawang kwento Pinoy": 0 pages
+           bing_web "funny story Filipino": 0 pages
+           duck_web "funny story Filipino": 0 pages
+           bing_web "nakakatawang karanasan": 0 pages
+           duck_web "nakakatawang karanasan": 0 pages
+           bing_web "pinoy jokes at kwento": 0 pages
+           duck_web "pinoy jokes at kwento": 0 pages
+           bing_web "funny Pinoy moments blog": 0 pages
+           duck_web "funny Pinoy moments blog": 0 pages
+           bing_web "kwentong barbero nakakatawa": 0 pages
+           duck_web "kwentong barbero nakakatawa": 0 pages
+           YouTube Vice Ganda: channel not found
+           YouTube Bubble Gang: channel not found
+           YouTube Eat Bulaga: channel not found
+           YouTube Its Showtime: channel not found
+           YouTube search "funny pinoy": HTTP 0
+           YouTube search "nakakatawa pinoy": HTTP 0
+           YouTube search "pinoy comedy skit": HTTP 0
+           YouTube search "pinoy prank": HTTP 0
+           YouTube search "funny filipino stories": HTTP 0
+           EXTRA Reddit search: HTTP 0, 0 items
+           EXTRA Reddit search: HTTP 0, 0 items
+           EXTRA Reddit search: HTTP 0, 0 items
+           EXTRA Reddit search: HTTP 0, 0 items
+           EXTRA Reddit search: HTTP 0, 0 items
+           EXTRA Reddit search: HTTP 0, 0 items
+           EXTRA Reddit search: HTTP 0, 0 items
+           EXTRA Reddit funny: HTTP 0, 0 items
+           EXTRA WordPress #pinoyhumor: HTTP 0, 0 items
+           EXTRA Tumblr #pinoyhumor: HTTP 403, 0 items
+           EXTRA Medium #pinoyhumor: HTTP 200, 0 items
+           EXTRA Mastodon #pinoyhumor: HTTP 200, 4 items
+           EXTRA WordPress #funnystory: HTTP 0, 0 items
+           EXTRA Tumblr #funnystory: HTTP 403, 0 items
+           EXTRA Medium #funnystory: HTTP 200, 9 items
+           EXTRA Mastodon #funnystory: HTTP 200, 30 items
+           EXTRA WordPress #filipinohumor: HTTP 0, 0 items
+           EXTRA Tumblr #filipinohumor: HTTP 403, 0 items
+           EXTRA Medium #filipinohumor: HTTP 200, 0 items
+           EXTRA Mastodon #filipinohumor: HTTP 200, 4 items
+           EXTRA WordPress #pinoymemes: HTTP 0, 0 items
+           EXTRA Tumblr #pinoymemes: HTTP 403, 0 items
+           EXTRA Medium #pinoymemes: HTTP 200, 0 items
+           EXTRA Mastodon #pinoymemes: HTTP 200, 0 items
+           EXTRA WordPress #humor: HTTP 0, 0 items
+           EXTRA Tumblr #humor: HTTP 403, 0 items
+           EXTRA Medium #humor: HTTP 200, 10 items
+           EXTRA Mastodon #humor: HTTP 200, 30 items
+           EXTRA WordPress #funny: HTTP 0, 0 items
+           EXTRA Tumblr #funny: HTTP 403, 0 items
+           EXTRA Medium #funny: HTTP 200, 10 items
+           EXTRA Mastodon #funny: HTTP 200, 30 items
+           EXTRA WordPress #jokes: HTTP 0, 0 items
+           EXTRA Tumblr #jokes: HTTP 403, 0 items
+           EXTRA Medium #jokes: HTTP 200, 10 items
+           EXTRA Mastodon #jokes: HTTP 200, 30 items
+           EXTRA WordPress #comedy: HTTP 0, 0 items
+           EXTRA Tumblr #comedy: HTTP 403, 0 items
+           EXTRA Medium #comedy: HTTP 200, 9 items
+           EXTRA Mastodon #comedy: HTTP 200, 30 items
+           EXTRA WordPress #kwento: HTTP 0, 0 items
+           EXTRA Tumblr #kwento: HTTP 403, 0 items
+           EXTRA Medium #kwento: HTTP 200, 5 items
+           EXTRA Mastodon #kwento: HTTP 200, 0 items
+           EXTRA WordPress #pinoy: HTTP 0, 0 items
+           EXTRA Tumblr #pinoy: HTTP 403, 0 items
+           EXTRA Medium #pinoy: HTTP 200, 10 items
+           EXTRA Mastodon #pinoy: HTTP 200, 30 items
+           EXTRA WordPress #pinay: HTTP 0, 0 items
+           EXTRA Tumblr #pinay: HTTP 403, 0 items
+           EXTRA Medium #pinay: HTTP 200, 7 items
+           EXTRA Mastodon #pinay: HTTP 200, 30 items
+           EXTRA WordPress #filipino: HTTP 0, 0 items
+           EXTRA Tumblr #filipino: HTTP 403, 0 items
+           EXTRA Medium #filipino: HTTP 200, 10 items
+           EXTRA Mastodon #filipino: HTTP 200, 30 items
+           EXTRA WordPress #tagalog: HTTP 0, 0 items
+           EXTRA Tumblr #tagalog: HTTP 403, 0 items
+           EXTRA Medium #tagalog: HTTP 200, 10 items
+           EXTRA Mastodon #tagalog: HTTP 200, 30 items
+           EXTRA WordPress #pilipinas: HTTP 0, 0 items
+           EXTRA Tumblr #pilipinas: HTTP 403, 0 items
+           EXTRA Medium #pilipinas: HTTP 200, 10 items
+           EXTRA Mastodon #pilipinas: HTTP 200, 30 items
+           EXTRA WordPress #pinoyblog: HTTP 0, 0 items
+           EXTRA Tumblr #pinoyblog: HTTP 403, 0 items
+           EXTRA Medium #pinoyblog: HTTP 200, 0 items
+           EXTRA Mastodon #pinoyblog: HTTP 200, 0 items
+           EXTRA WordPress #kwentongpinoy: HTTP 0, 0 items
+           EXTRA Tumblr #kwentongpinoy: HTTP 403, 0 items
+           EXTRA Medium #kwentongpinoy: HTTP 200, 0 items
+           EXTRA Mastodon #kwentongpinoy: HTTP 200, 0 items
+           EXTRA web bing_web "pinoy jokes": 0 pages
+           EXTRA web duck_web "pinoy jokes": 0 pages
+           EXTRA web bing_web "kwentong pinoy nakakatawa": 0 pages
+           EXTRA web duck_web "kwentong pinoy nakakatawa": 0 pages
+           EXTRA web bing_web "funny pinoy blog": 0 pages
+           EXTRA web duck_web "funny pinoy blog": 0 pages
+           EXTRA web bing_web "tawa pinoy kwento": 0 pages
+           EXTRA web duck_web "tawa pinoy kwento": 0 pages
+           EXTRA web bing_web "nakakatawang pangyayari": 0 pages
+           EXTRA web duck_web "nakakatawang pangyayari": 0 pages
+           EXTRA web bing_web "pinoy humor blog": 0 pages
+           EXTRA web duck_web "pinoy humor blog": 0 pages
+           EXTRA web bing_web "jokes tagalog": 0 pages
+           EXTRA web duck_web "jokes tagalog": 0 pages
+           EXTRA web bing_web "nakakatawang kwento ng buhay": 0 pages
+           EXTRA web duck_web "nakakatawang kwento ng buhay": 0 pages
+           EXTRA videos "funny pinoy": https://api.piped.private.coffee HTTP 200, 9 videos
+           EXTRA videos "nakakatawa pinoy": https://api.piped.private.coffee HTTP 200, 1 videos
+           EXTRA videos "pinoy comedy skit": https://api.piped.private.coffee HTTP 200, 5 videos
+           EXTRA videos "pinoy prank": https://api.piped.private.coffee HTTP 200, 0 videos
+           EXTRA videos "funny filipino stories": https://api.piped.private.coffee HTTP 200, 0 videos
+           EXTRA videos "pinoy jokes": https://api.piped.private.coffee HTTP 200, 0 videos
+           EXTRA videos "pinoy try not to laugh": https://api.piped.private.coffee HTTP 200, 4 videos
+           EXTRA videos "tawa pinoy": https://api.piped.private.coffee HTTP 200, 1 videos
+           EXTRA videos "pinoy funny moments": https://api.piped.private.coffee HTTP 200, 9 videos
+           EXTRA videos "kwentong barbero": https://api.piped.private.coffee HTTP 200, 0 videos
+           EXTRA added 80 posts from the wider internet
+Bago      candidates=120 -> posts= 40 (videos/stories=1)
+           google: 0 items (0 requests ok)
+           bing: 0 items (2 requests ok)
+           Philstar Lifestyle: 20 items (1 requests ok)
+           Inquirer Lifestyle: 40 items (1 requests ok)
+           GMA Lifestyle: 15 items (1 requests ok)
+           Philstar Headlines: 10 items (1 requests ok)
+           Inquirer Business: 40 items (1 requests ok)
+           Philstar Business: 20 items (1 requests ok)
+           bing_web "bagong labas sa Pilipinas": 0 pages
+           duck_web "bagong labas sa Pilipinas": 0 pages
+           bing_web "bagong bukas sa Maynila": 0 pages
+           duck_web "bagong bukas sa Maynila": 0 pages
+           EXTRA Reddit search: HTTP 0, 0 items
+           EXTRA Reddit search: HTTP 0, 0 items
+           EXTRA Reddit Philippines: HTTP 0, 0 items
+           EXTRA WordPress #philippines: HTTP 0, 0 items
+           EXTRA Tumblr #philippines: HTTP 403, 0 items
+           EXTRA Medium #philippines: HTTP 200, 10 items
+           EXTRA Mastodon #philippines: HTTP 200, 30 items
+           EXTRA WordPress #pilipinas: HTTP 0, 0 items
+           EXTRA Tumblr #pilipinas: HTTP 403, 0 items
+           EXTRA Medium #pilipinas: HTTP 200, 10 items
+           EXTRA Mastodon #pilipinas: HTTP 200, 30 items
+           EXTRA WordPress #manila: HTTP 0, 0 items
+           EXTRA Tumblr #manila: HTTP 403, 0 items
+           EXTRA Medium #manila: HTTP 200, 10 items
+           EXTRA Mastodon #manila: HTTP 200, 30 items
+           EXTRA WordPress #pinoy: HTTP 0, 0 items
+           EXTRA Tumblr #pinoy: HTTP 403, 0 items
+           EXTRA Medium #pinoy: HTTP 200, 10 items
+           EXTRA Mastodon #pinoy: HTTP 200, 30 items
+           EXTRA WordPress #pinay: HTTP 0, 0 items
+           EXTRA Tumblr #pinay: HTTP 403, 0 items
+           EXTRA Medium #pinay: HTTP 200, 7 items
+           EXTRA Mastodon #pinay: HTTP 200, 30 items
+           EXTRA WordPress #filipino: HTTP 0, 0 items
+           EXTRA Tumblr #filipino: HTTP 403, 0 items
+           EXTRA Medium #filipino: HTTP 200, 10 items
+           EXTRA Mastodon #filipino: HTTP 200, 30 items
+           EXTRA WordPress #tagalog: HTTP 0, 0 items
+           EXTRA Tumblr #tagalog: HTTP 403, 0 items
+           EXTRA Medium #tagalog: HTTP 200, 10 items
+           EXTRA Mastodon #tagalog: HTTP 200, 30 items
+           EXTRA WordPress #pilipinas: HTTP 0, 0 items
+           EXTRA Tumblr #pilipinas: HTTP 403, 0 items
+           EXTRA Medium #pilipinas: HTTP 200, 10 items
+           EXTRA Mastodon #pilipinas: HTTP 200, 30 items
+           EXTRA WordPress #pinoyblog: HTTP 0, 0 items
+           EXTRA Tumblr #pinoyblog: HTTP 403, 0 items
+           EXTRA Medium #pinoyblog: HTTP 200, 0 items
+           EXTRA Mastodon #pinoyblog: HTTP 200, 0 items
+           EXTRA WordPress #kwentongpinoy: HTTP 0, 0 items
+           EXTRA Tumblr #kwentongpinoy: HTTP 403, 0 items
+           EXTRA Medium #kwentongpinoy: HTTP 200, 0 items
+           EXTRA Mastodon #kwentongpinoy: HTTP 200, 0 items
+           EXTRA web bing_web "bagong labas sa Pilipinas": 0 pages
+           EXTRA web duck_web "bagong labas sa Pilipinas": 0 pages
+           EXTRA web bing_web "inilunsad na bagong produkto Pilipinas": 0 pages
+           EXTRA web duck_web "inilunsad na bagong produkto Pilipinas": 0 pages
+           EXTRA web bing_web "bagong bukas na lugar sa Maynila": 0 pages
+           EXTRA web duck_web "bagong bukas na lugar sa Maynila": 0 pages
+           EXTRA web bing_web "new release Philippines": 0 pages
+           EXTRA web duck_web "new release Philippines": 0 pages
+           EXTRA web bing_web "just launched Philippines": 0 pages
+           EXTRA web duck_web "just launched Philippines": 0 pages
+           EXTRA web bing_web "bagong tuklas Pilipinas": 0 pages
+           EXTRA web duck_web "bagong tuklas Pilipinas": 0 pages
+           EXTRA web bing_web "bagong atraksyon Pilipinas": 0 pages
+           EXTRA web duck_web "bagong atraksyon Pilipinas": 0 pages
+           EXTRA web bing_web "bagong programa para sa mga Pinoy": 0 pages
+           EXTRA web duck_web "bagong programa para sa mga Pinoy": 0 pages
+           EXTRA added 80 posts from the wider internet
+Uso       candidates=120 -> posts= 35 (videos/stories=2)
+           google: 0 items (0 requests ok)
+           bing: 0 items (4 requests ok)
+           Inquirer Lifestyle: 40 items (1 requests ok)
+           Rappler: 10 items (1 requests ok)
+           Philstar Lifestyle: 20 items (1 requests ok)
+           Interaksyon Hobbies: 10 items (1 requests ok)
+           Manila Shopper: 0 items (1 requests ok)
+           bing_web "uso ngayon Pilipinas": 0 pages
+           duck_web "uso ngayon Pilipinas": 0 pages
+           bing_web "trending Pinoy challenge": 0 pages
+           duck_web "trending Pinoy challenge": 0 pages
+           YouTube Mashable: channel not found
+           YouTube BuzzFeed Video: channel not found
+           YouTube search "trending pinoy": HTTP 0
+           YouTube search "pinoy trend challenge": HTTP 0
+           EXTRA Reddit search: HTTP 0, 0 items
+           EXTRA Reddit search: HTTP 0, 0 items
+           EXTRA Reddit Philippines: HTTP 0, 0 items
+           EXTRA WordPress #pinoytrend: HTTP 0, 0 items
+           EXTRA Tumblr #pinoytrend: HTTP 403, 0 items
+           EXTRA Medium #pinoytrend: HTTP 200, 0 items
+           EXTRA Mastodon #pinoytrend: HTTP 200, 0 items
+           EXTRA WordPress #trending: HTTP 0, 0 items
+           EXTRA Tumblr #trending: HTTP 403, 0 items
+           EXTRA Medium #trending: HTTP 200, 9 items
+           EXTRA Mastodon #trending: HTTP 200, 30 items
+           EXTRA WordPress #tiktok: HTTP 0, 0 items
+           EXTRA Tumblr #tiktok: HTTP 403, 0 items
+           EXTRA Medium #tiktok: HTTP 200, 10 items
+           EXTRA Mastodon #tiktok: HTTP 200, 30 items
+           EXTRA WordPress #fashion: HTTP 0, 0 items
+           EXTRA Tumblr #fashion: HTTP 403, 0 items
+           EXTRA Medium #fashion: HTTP 200, 10 items
+           EXTRA Mastodon #fashion: HTTP 200, 30 items
+           EXTRA WordPress #viralph: HTTP 0, 0 items
+           EXTRA Tumblr #viralph: HTTP 403, 0 items
+           EXTRA Medium #viralph: HTTP 200, 0 items
+           EXTRA Mastodon #viralph: HTTP 200, 1 items
+           EXTRA WordPress #pinoy: HTTP 0, 0 items
+           EXTRA Tumblr #pinoy: HTTP 403, 0 items
+           EXTRA Medium #pinoy: HTTP 200, 10 items
+           EXTRA Mastodon #pinoy: HTTP 200, 30 items
+           EXTRA WordPress #pinay: HTTP 0, 0 items
+           EXTRA Tumblr #pinay: HTTP 403, 0 items
+           EXTRA Medium #pinay: HTTP 200, 7 items
+           EXTRA Mastodon #pinay: HTTP 200, 30 items
+           EXTRA WordPress #filipino: HTTP 0, 0 items
+           EXTRA Tumblr #filipino: HTTP 403, 0 items
+           EXTRA Medium #filipino: HTTP 200, 10 items
+           EXTRA Mastodon #filipino: HTTP 200, 30 items
+           EXTRA WordPress #tagalog: HTTP 0, 0 items
+           EXTRA Tumblr #tagalog: HTTP 403, 0 items
+           EXTRA Medium #tagalog: HTTP 200, 10 items
+           EXTRA Mastodon #tagalog: HTTP 200, 30 items
+           EXTRA WordPress #pilipinas: HTTP 0, 0 items
+           EXTRA Tumblr #pilipinas: HTTP 403, 0 items
+           EXTRA Medium #pilipinas: HTTP 200, 10 items
+           EXTRA Mastodon #pilipinas: HTTP 200, 30 items
+           EXTRA WordPress #pinoyblog: HTTP 0, 0 items
+           EXTRA Tumblr #pinoyblog: HTTP 403, 0 items
+           EXTRA Medium #pinoyblog: HTTP 200, 0 items
+           EXTRA Mastodon #pinoyblog: HTTP 200, 0 items
+           EXTRA WordPress #kwentongpinoy: HTTP 0, 0 items
+           EXTRA Tumblr #kwentongpinoy: HTTP 403, 0 items
+           EXTRA Medium #kwentongpinoy: HTTP 200, 0 items
+           EXTRA Mastodon #kwentongpinoy: HTTP 200, 0 items
+           EXTRA web bing_web "uso ngayon sa mga Pinoy": 0 pages
+           EXTRA web duck_web "uso ngayon sa mga Pinoy": 0 pages
+           EXTRA web bing_web "bagong trend Pilipinas": 0 pages
+           EXTRA web duck_web "bagong trend Pilipinas": 0 pages
+           EXTRA videos "trending pinoy": https://api.piped.private.coffee HTTP 200, 4 videos
+           EXTRA videos "pinoy trend challenge": https://api.piped.private.coffee HTTP 200, 4 videos
+           EXTRA added 80 posts from the wider internet
+Balita    candidates=120 -> posts= 40 (videos/stories=0)
+           google: 0 items (0 requests ok)
+           bing: 1 items (4 requests ok)
+           Inquirer: 0 items (0 requests ok)
+           GMA News: 15 items (1 requests ok)
+           Philstar: 10 items (1 requests ok)
+           Inquirer Full: 20 items (1 requests ok)
+           Inquirer Global Nation: 40 items (1 requests ok)
+           Philstar World: 10 items (1 requests ok)
+           Pilipino Star Bansa: 10 items (1 requests ok)
+           Pilipino Star Metro: 10 items (1 requests ok)
+           Pang-Masa: 10 items (1 requests ok)
+           Banat: 10 items (1 requests ok)
+           Interaksyon: 10 items (1 requests ok)
+           Philnews: 20 items (1 requests ok)
+           Eagle News: 12 items (1 requests ok)
+           Current PH: 10 items (1 requests ok)
+           Our Daily News: 10 items (1 requests ok)
+           bing_web "balita Pilipinas ngayon": 0 pages
+           duck_web "balita Pilipinas ngayon": 0 pages
+           YouTube ABS-CBN News: HTTP 0
+           YouTube TV5 News: channel not found
+           YouTube GMA Integrated News: channel not found
+           YouTube INQUIRER.net: channel not found
+           EXTRA Reddit search: HTTP 0, 0 items
+           EXTRA Reddit Philippines: HTTP 0, 0 items
+           EXTRA WordPress #philippines: HTTP 0, 0 items
+           EXTRA Tumblr #philippines: HTTP 403, 0 items
+           EXTRA Medium #philippines: HTTP 200, 10 items
+           EXTRA Mastodon #philippines: HTTP 200, 30 items
+           EXTRA WordPress #pilipinas: HTTP 0, 0 items
+           EXTRA Tumblr #pilipinas: HTTP 403, 0 items
+           EXTRA Medium #pilipinas: HTTP 200, 10 items
+           EXTRA Mastodon #pilipinas: HTTP 200, 30 items
+           EXTRA WordPress #manila: HTTP 0, 0 items
+           EXTRA Tumblr #manila: HTTP 403, 0 items
+           EXTRA Medium #manila: HTTP 200, 10 items
+           EXTRA Mastodon #manila: HTTP 200, 30 items
+           EXTRA WordPress #pinoy: HTTP 0, 0 items
+           EXTRA Tumblr #pinoy: HTTP 403, 0 items
+           EXTRA Medium #pinoy: HTTP 200, 10 items
+           EXTRA Mastodon #pinoy: HTTP 200, 30 items
+           EXTRA WordPress #pinay: HTTP 0, 0 items
+           EXTRA Tumblr #pinay: HTTP 403, 0 items
+           EXTRA Medium #pinay: HTTP 200, 7 items
+           EXTRA Mastodon #pinay: HTTP 200, 30 items
+           EXTRA WordPress #filipino: HTTP 0, 0 items
+           EXTRA Tumblr #filipino: HTTP 403, 0 items
+           EXTRA Medium #filipino: HTTP 200, 10 items
+           EXTRA Mastodon #filipino: HTTP 200, 30 items
+           EXTRA WordPress #tagalog: HTTP 0, 0 items
+           EXTRA Tumblr #tagalog: HTTP 403, 0 items
+           EXTRA Medium #tagalog: HTTP 200, 10 items
+           EXTRA Mastodon #tagalog: HTTP 200, 30 items
+           EXTRA WordPress #pilipinas: HTTP 0, 0 items
+           EXTRA Tumblr #pilipinas: HTTP 403, 0 items
+           EXTRA Medium #pilipinas: HTTP 200, 10 items
+           EXTRA Mastodon #pilipinas: HTTP 200, 30 items
+           EXTRA WordPress #pinoyblog: HTTP 0, 0 items
+           EXTRA Tumblr #pinoyblog: HTTP 403, 0 items
+           EXTRA Medium #pinoyblog: HTTP 200, 0 items
+           EXTRA Mastodon #pinoyblog: HTTP 200, 0 items
+           EXTRA WordPress #kwentongpinoy: HTTP 0, 0 items
+           EXTRA Tumblr #kwentongpinoy: HTTP 403, 0 items
+           EXTRA Medium #kwentongpinoy: HTTP 200, 0 items
+           EXTRA Mastodon #kwentongpinoy: HTTP 200, 0 items
+           EXTRA web bing_web "komunidad Pilipinas balita blog": 0 pages
+           EXTRA web duck_web "komunidad Pilipinas balita blog": 0 pages
+           EXTRA added 80 posts from the wider internet
+Chika     candidates=117 -> posts= 35 (videos/stories=14)
+           google: 0 items (0 requests ok)
+           bing: 5 items (4 requests ok)
+           GMA Showbiz: 15 items (1 requests ok)
+           Starmometer: 10 items (1 requests ok)
+           Wazzup Entertainment: 10 items (1 requests ok)
+           Buzzsetter: 20 items (1 requests ok)
+           Interaksyon Celebrities: 10 items (1 requests ok)
+           Flow Galindez: 10 items (1 requests ok)
+           Ryan San Juan: 0 items (1 requests ok)
+           LionhearTV: 10 items (1 requests ok)
+           bing_web "showbiz balita Pilipinas": 0 pages
+           duck_web "showbiz balita Pilipinas": 0 pages
+           bing_web "chismis artista": 0 pages
+           duck_web "chismis artista": 0 pages
+           YouTube GMA Public Affairs: channel not found
+           YouTube PEP.ph: channel not found
+           YouTube search "showbiz chika pinoy": HTTP 0
+           YouTube search "celebrity pinoy interview": HTTP 0
+           EXTRA Reddit search: HTTP 0, 0 items
+           EXTRA Reddit search: HTTP 0, 0 items
+           EXTRA Reddit Philippines: HTTP 0, 0 items
+           EXTRA WordPress #pinoyshowbiz: HTTP 0, 0 items
+           EXTRA Tumblr #pinoyshowbiz: HTTP 403, 0 items
+           EXTRA Medium #pinoyshowbiz: HTTP 200, 0 items
+           EXTRA Mastodon #pinoyshowbiz: HTTP 200, 2 items
+           EXTRA WordPress #celebrity: HTTP 0, 0 items
+           EXTRA Tumblr #celebrity: HTTP 403, 0 items
+           EXTRA Medium #celebrity: HTTP 200, 10 items
+           EXTRA Mastodon #celebrity: HTTP 200, 30 items
+           EXTRA WordPress #showbiz: HTTP 0, 0 items
+           EXTRA Tumblr #showbiz: HTTP 403, 0 items
+           EXTRA Medium #showbiz: HTTP 200, 8 items
+           EXTRA Mastodon #showbiz: HTTP 200, 30 items
+           EXTRA WordPress #kpop: HTTP 0, 0 items
+           EXTRA Tumblr #kpop: HTTP 403, 0 items
+           EXTRA Medium #kpop: HTTP 200, 9 items
+           EXTRA Mastodon #kpop: HTTP 200, 30 items
+           EXTRA WordPress #actor: HTTP 0, 0 items
+           EXTRA Tumblr #actor: HTTP 403, 0 items
+           EXTRA Medium #actor: HTTP 200, 10 items
+           EXTRA Mastodon #actor: HTTP 200, 30 items
+           EXTRA WordPress #pinoy: HTTP 0, 0 items
+           EXTRA Tumblr #pinoy: HTTP 403, 0 items
+           EXTRA Medium #pinoy: HTTP 200, 10 items
+           EXTRA Mastodon #pinoy: HTTP 200, 30 items
+           EXTRA WordPress #pinay: HTTP 0, 0 items
+           EXTRA Tumblr #pinay: HTTP 403, 0 items
+           EXTRA Medium #pinay: HTTP 200, 7 items
+           EXTRA Mastodon #pinay: HTTP 200, 30 items
+           EXTRA WordPress #filipino: HTTP 0, 0 items
+           EXTRA Tumblr #filipino: HTTP 403, 0 items
+           EXTRA Medium #filipino: HTTP 200, 10 items
+           EXTRA Mastodon #filipino: HTTP 200, 30 items
+           EXTRA WordPress #tagalog: HTTP 0, 0 items
+           EXTRA Tumblr #tagalog: HTTP 403, 0 items
+           EXTRA Medium #tagalog: HTTP 200, 10 items
+           EXTRA Mastodon #tagalog: HTTP 200, 30 items
+           EXTRA WordPress #pilipinas: HTTP 0, 0 items
+           EXTRA Tumblr #pilipinas: HTTP 403, 0 items
+           EXTRA Medium #pilipinas: HTTP 200, 10 items
+           EXTRA Mastodon #pilipinas: HTTP 200, 30 items
+           EXTRA WordPress #pinoyblog: HTTP 0, 0 items
+           EXTRA Tumblr #pinoyblog: HTTP 403, 0 items
+           EXTRA Medium #pinoyblog: HTTP 200, 0 items
+           EXTRA Mastodon #pinoyblog: HTTP 200, 0 items
+           EXTRA WordPress #kwentongpinoy: HTTP 0, 0 items
+           EXTRA Tumblr #kwentongpinoy: HTTP 403, 0 items
+           EXTRA Medium #kwentongpinoy: HTTP 200, 0 items
+           EXTRA Mastodon #kwentongpinoy: HTTP 200, 0 items
+           EXTRA web bing_web "chika showbiz Pinoy blog": 0 pages
+           EXTRA web duck_web "chika showbiz Pinoy blog": 0 pages
+           EXTRA web bing_web "artista balita blog Pilipinas": 0 pages
+           EXTRA web duck_web "artista balita blog Pilipinas": 0 pages
+           EXTRA videos "showbiz chika pinoy": https://api.piped.private.coffee HTTP 200, 6 videos
+           EXTRA videos "celebrity pinoy interview": https://api.piped.private.coffee HTTP 200, 7 videos
+           EXTRA added 80 posts from the wider internet
+Pagkain   candidates=111 -> posts= 14 (videos/stories=3)
+           google: 0 items (0 requests ok)
+           bing: 0 items (4 requests ok)
+           Inquirer Lifestyle: 40 items (1 requests ok)
+           Philstar Lifestyle: 20 items (1 requests ok)
+           bing_web "pagkaing Pinoy": 0 pages
+           duck_web "pagkaing Pinoy": 0 pages
+           bing_web "recipe Pinoy ulam": 0 pages
+           duck_web "recipe Pinoy ulam": 0 pages
+           bing_web "kainan sa Pilipinas": 0 pages
+           duck_web "kainan sa Pilipinas": 0 pages
+           YouTube Panlasang Pinoy: channel not found
+           YouTube Ninong Ry: channel not found
+           YouTube Kawaling Pinoy: channel not found
+           YouTube Tastemade: channel not found
+           YouTube search "pinoy food": HTTP 0
+           YouTube search "filipino street food": HTTP 0
+           YouTube search "pinoy recipe": HTTP 0
+           EXTRA Reddit search: HTTP 0, 0 items
+           EXTRA Reddit search: HTTP 0, 0 items
+           EXTRA Reddit search: HTTP 0, 0 items
+           EXTRA WordPress #filipinofood: HTTP 0, 0 items
+           EXTRA Tumblr #filipinofood: HTTP 403, 0 items
+           EXTRA Medium #filipinofood: HTTP 200, 10 items
+           EXTRA Mastodon #filipinofood: HTTP 200, 30 items
+           EXTRA WordPress #pinoyfood: HTTP 0, 0 items
+           EXTRA Tumblr #pinoyfood: HTTP 403, 0 items
+           EXTRA Medium #pinoyfood: HTTP 200, 0 items
+           EXTRA Mastodon #pinoyfood: HTTP 200, 28 items
+           EXTRA WordPress #adobo: HTTP 0, 0 items
+           EXTRA Tumblr #adobo: HTTP 403, 0 items
+           EXTRA Medium #adobo: HTTP 200, 9 items
+           EXTRA Mastodon #adobo: HTTP 200, 30 items
+           EXTRA WordPress #recipe: HTTP 0, 0 items
+           EXTRA Tumblr #recipe: HTTP 403, 0 items
+           EXTRA Medium #recipe: HTTP 200, 10 items
+           EXTRA Mastodon #recipe: HTTP 200, 30 items
+           EXTRA WordPress #foodie: HTTP 0, 0 items
+           EXTRA Tumblr #foodie: HTTP 403, 0 items
+           EXTRA Medium #foodie: HTTP 200, 10 items
+           EXTRA Mastodon #foodie: HTTP 200, 30 items
+           EXTRA WordPress #streetfood: HTTP 0, 0 items
+           EXTRA Tumblr #streetfood: HTTP 403, 0 items
+           EXTRA Medium #streetfood: HTTP 200, 10 items
+           EXTRA Mastodon #streetfood: HTTP 200, 30 items
+           EXTRA WordPress #pinoy: HTTP 0, 0 items
+           EXTRA Tumblr #pinoy: HTTP 403, 0 items
+           EXTRA Medium #pinoy: HTTP 200, 10 items
+           EXTRA Mastodon #pinoy: HTTP 200, 30 items
+           EXTRA WordPress #pinay: HTTP 0, 0 items
+           EXTRA Tumblr #pinay: HTTP 403, 0 items
+           EXTRA Medium #pinay: HTTP 200, 7 items
+           EXTRA Mastodon #pinay: HTTP 200, 30 items
+           EXTRA WordPress #filipino: HTTP 0, 0 items
+           EXTRA Tumblr #filipino: HTTP 403, 0 items
+           EXTRA Medium #filipino: HTTP 200, 10 items
+           EXTRA Mastodon #filipino: HTTP 200, 30 items
+           EXTRA WordPress #tagalog: HTTP 0, 0 items
+           EXTRA Tumblr #tagalog: HTTP 403, 0 items
+           EXTRA Medium #tagalog: HTTP 200, 10 items
+           EXTRA Mastodon #tagalog: HTTP 200, 30 items
+           EXTRA WordPress #pilipinas: HTTP 0, 0 items
+           EXTRA Tumblr #pilipinas: HTTP 403, 0 items
+           EXTRA Medium #pilipinas: HTTP 200, 10 items
+           EXTRA Mastodon #pilipinas: HTTP 200, 30 items
+           EXTRA WordPress #pinoyblog: HTTP 0, 0 items
+           EXTRA Tumblr #pinoyblog: HTTP 403, 0 items
+           EXTRA Medium #pinoyblog: HTTP 200, 0 items
+           EXTRA Mastodon #pinoyblog: HTTP 200, 0 items
+           EXTRA WordPress #kwentongpinoy: HTTP 0, 0 items
+           EXTRA Tumblr #kwentongpinoy: HTTP 403, 0 items
+           EXTRA Medium #kwentongpinoy: HTTP 200, 0 items
+           EXTRA Mastodon #kwentongpinoy: HTTP 200, 0 items
+           EXTRA web bing_web "pinoy recipe blog": 0 pages
+           EXTRA web duck_web "pinoy recipe blog": 0 pages
+           EXTRA web bing_web "kainan sa Maynila blog": 0 pages
+           EXTRA web duck_web "kainan sa Maynila blog": 0 pages
+           EXTRA web bing_web "food blog Philippines": 0 pages
+           EXTRA web duck_web "food blog Philippines": 0 pages
+           EXTRA videos "pinoy food": https://api.piped.private.coffee HTTP 200, 4 videos
+           EXTRA videos "filipino street food": https://api.piped.private.coffee HTTP 200, 3 videos
+           EXTRA videos "pinoy recipe": https://api.piped.private.coffee HTTP 200, 0 videos
+           EXTRA added 80 posts from the wider internet
+Libangan  candidates=120 -> posts= 40 (videos/stories=2)
+           google: 0 items (0 requests ok)
+           bing: 0 items (4 requests ok)
+           Philstar Entertainment: 40 items (1 requests ok)
+           Inquirer Entertainment: 40 items (1 requests ok)
+           Pilipino Star Showbiz: 10 items (1 requests ok)
+           Rappler Entertainment: 10 items (1 requests ok)
+           Manila Times Entertainment: 20 items (1 requests ok)
+           Eagle News Entertainment: 12 items (1 requests ok)
+           Manila Concert Scene: 10 items (1 requests ok)
+           bing_web "bagong pelikula Pilipinas": 0 pages
+           duck_web "bagong pelikula Pilipinas": 0 pages
+           bing_web "OPM bagong kanta": 0 pages
+           duck_web "OPM bagong kanta": 0 pages
+           YouTube ABS-CBN Entertainment: channel not found
+           YouTube GMA Network: channel not found
+           YouTube search "opm new song": HTTP 0
+           YouTube search "pinoy movie trailer": HTTP 0
+           EXTRA Reddit search: HTTP 0, 0 items
+           EXTRA Reddit search: HTTP 0, 0 items
+           EXTRA WordPress #opm: HTTP 0, 0 items
+           EXTRA Tumblr #opm: HTTP 403, 0 items
+           EXTRA Medium #opm: HTTP 200, 10 items
+           EXTRA Mastodon #opm: HTTP 200, 30 items
+           EXTRA WordPress #pinoymovie: HTTP 0, 0 items
+           EXTRA Tumblr #pinoymovie: HTTP 403, 0 items
+           EXTRA Medium #pinoymovie: HTTP 200, 0 items
+           EXTRA Mastodon #pinoymovie: HTTP 200, 0 items
+           EXTRA WordPress #movies: HTTP 0, 0 items
+           EXTRA Tumblr #movies: HTTP 403, 0 items
+           EXTRA Medium #movies: HTTP 200, 10 items
+           EXTRA Mastodon #movies: HTTP 200, 30 items
+           EXTRA WordPress #music: HTTP 0, 0 items
+           EXTRA Tumblr #music: HTTP 403, 0 items
+           EXTRA Medium #music: HTTP 200, 10 items
+           EXTRA Mastodon #music: HTTP 200, 30 items
+           EXTRA WordPress #netflix: HTTP 0, 0 items
+           EXTRA Tumblr #netflix: HTTP 403, 0 items
+           EXTRA Medium #netflix: HTTP 200, 10 items
+           EXTRA Mastodon #netflix: HTTP 200, 30 items
+           EXTRA WordPress #anime: HTTP 0, 0 items
+           EXTRA Tumblr #anime: HTTP 403, 0 items
+           EXTRA Medium #anime: HTTP 200, 10 items
+           EXTRA Mastodon #anime: HTTP 200, 30 items
+           EXTRA WordPress #pinoy: HTTP 0, 0 items
+           EXTRA Tumblr #pinoy: HTTP 403, 0 items
+           EXTRA Medium #pinoy: HTTP 200, 10 items
+           EXTRA Mastodon #pinoy: HTTP 200, 30 items
+           EXTRA WordPress #pinay: HTTP 0, 0 items
+           EXTRA Tumblr #pinay: HTTP 403, 0 items
+           EXTRA Medium #pinay: HTTP 200, 7 items
+           EXTRA Mastodon #pinay: HTTP 200, 30 items
+           EXTRA WordPress #filipino: HTTP 0, 0 items
+           EXTRA Tumblr #filipino: HTTP 403, 0 items
+           EXTRA Medium #filipino: HTTP 200, 10 items
+           EXTRA Mastodon #filipino: HTTP 200, 30 items
+           EXTRA WordPress #tagalog: HTTP 0, 0 items
+           EXTRA Tumblr #tagalog: HTTP 403, 0 items
+           EXTRA Medium #tagalog: HTTP 200, 10 items
+           EXTRA Mastodon #tagalog: HTTP 200, 30 items
+           EXTRA WordPress #pilipinas: HTTP 0, 0 items
+           EXTRA Tumblr #pilipinas: HTTP 403, 0 items
+           EXTRA Medium #pilipinas: HTTP 200, 10 items
+           EXTRA Mastodon #pilipinas: HTTP 200, 30 items
+           EXTRA WordPress #pinoyblog: HTTP 0, 0 items
+           EXTRA Tumblr #pinoyblog: HTTP 403, 0 items
+           EXTRA Medium #pinoyblog: HTTP 200, 0 items
+           EXTRA Mastodon #pinoyblog: HTTP 200, 0 items
+           EXTRA WordPress #kwentongpinoy: HTTP 0, 0 items
+           EXTRA Tumblr #kwentongpinoy: HTTP 403, 0 items
+           EXTRA Medium #kwentongpinoy: HTTP 200, 0 items
+           EXTRA Mastodon #kwentongpinoy: HTTP 200, 0 items
+           EXTRA web bing_web "pinoy movie review blog": 0 pages
+           EXTRA web duck_web "pinoy movie review blog": 0 pages
+           EXTRA web bing_web "OPM bagong kanta blog": 0 pages
+           EXTRA web duck_web "OPM bagong kanta blog": 0 pages
+           EXTRA videos "opm new song": https://api.piped.private.coffee HTTP 200, 2 videos
+           EXTRA videos "pinoy movie trailer": https://api.piped.private.coffee HTTP 200, 0 videos
+           EXTRA added 80 posts from the wider internet
+Sports    candidates=120 -> posts= 40 (videos/stories=2)
+           google: 0 items (0 requests ok)
+           bing: 0 items (3 requests ok)
+           Inquirer Sports: 40 items (1 requests ok)
+           GMA Sports: 15 items (1 requests ok)
+           Philstar Sports: 10 items (1 requests ok)
+           Rappler Sports: 10 items (1 requests ok)
+           Manila Times Sports: 20 items (1 requests ok)
+           Pilipino Star Palaro: 10 items (1 requests ok)
+           Tiebreaker Times: 10 items (1 requests ok)
+           Sports Bytes: 10 items (1 requests ok)
+           SportsHub PH: 0 items (0 requests ok)
+           PhilNews Sports: 20 items (1 requests ok)
+           PTV Sports: 10 items (1 requests ok)
+           Edge Davao Sports: 10 items (1 requests ok)
+           MindaNews Sports: 50 items (1 requests ok)
+           Panay News Sports: 10 items (1 requests ok)
+           Visayan Daily Star Sports: 10 items (1 requests ok)
+           Batas Sportiva: 10 items (1 requests ok)
+           Pinoy Football: 10 items (1 requests ok)
+           Dugout PH: 25 items (1 requests ok)
+           Sunday Punch Sports: 0 items (0 requests ok)
+           bing_web "sports balita Pilipinas": 0 pages
+           duck_web "sports balita Pilipinas": 0 pages
+           bing_web "Gilas PBA UAAP balita": 0 pages
+           duck_web "Gilas PBA UAAP balita": 0 pages
+           YouTube NBA: channel not found
+           YouTube ONE Championship: channel not found
+           YouTube FIBA: channel not found
+           YouTube Premier League: channel not found
+           YouTube UFC: channel not found
+           YouTube search "pba highlights": HTTP 0
+           YouTube search "gilas pilipinas": HTTP 0
+           YouTube search "pinoy volleyball highlights": HTTP 0
+           EXTRA Reddit search: HTTP 0, 0 items
+           EXTRA Reddit search: HTTP 0, 0 items
+           EXTRA Reddit Philippines: HTTP 0, 0 items
+           EXTRA WordPress #gilas: HTTP 0, 0 items
+           EXTRA Tumblr #gilas: HTTP 403, 0 items
+           EXTRA Medium #gilas: HTTP 200, 9 items
+           EXTRA Mastodon #gilas: HTTP 200, 12 items
+           EXTRA WordPress #pba: HTTP 0, 0 items
+           EXTRA Tumblr #pba: HTTP 403, 0 items
+           EXTRA Medium #pba: HTTP 200, 10 items
+           EXTRA Mastodon #pba: HTTP 200, 30 items
+           EXTRA WordPress #basketball: HTTP 0, 0 items
+           EXTRA Tumblr #basketball: HTTP 403, 0 items
+           EXTRA Medium #basketball: HTTP 200, 10 items
+           EXTRA Mastodon #basketball: HTTP 200, 30 items
+           EXTRA WordPress #volleyball: HTTP 0, 0 items
+           EXTRA Tumblr #volleyball: HTTP 403, 0 items
+           EXTRA Medium #volleyball: HTTP 200, 10 items
+           EXTRA Mastodon #volleyball: HTTP 200, 30 items
+           EXTRA WordPress #boxing: HTTP 0, 0 items
+           EXTRA Tumblr #boxing: HTTP 403, 0 items
+           EXTRA Medium #boxing: HTTP 200, 10 items
+           EXTRA Mastodon #boxing: HTTP 200, 30 items
+           EXTRA WordPress #nba: HTTP 0, 0 items
+           EXTRA Tumblr #nba: HTTP 403, 0 items
+           EXTRA Medium #nba: HTTP 200, 10 items
+           EXTRA Mastodon #nba: HTTP 200, 30 items
+           EXTRA WordPress #pinoy: HTTP 0, 0 items
+           EXTRA Tumblr #pinoy: HTTP 403, 0 items
+           EXTRA Medium #pinoy: HTTP 200, 10 items
+           EXTRA Mastodon #pinoy: HTTP 200, 30 items
+           EXTRA WordPress #pinay: HTTP 0, 0 items
+           EXTRA Tumblr #pinay: HTTP 403, 0 items
+           EXTRA Medium #pinay: HTTP 200, 7 items
+           EXTRA Mastodon #pinay: HTTP 200, 30 items
+           EXTRA WordPress #filipino: HTTP 0, 0 items
+           EXTRA Tumblr #filipino: HTTP 403, 0 items
+           EXTRA Medium #filipino: HTTP 200, 10 items
+           EXTRA Mastodon #filipino: HTTP 200, 30 items
+           EXTRA WordPress #tagalog: HTTP 0, 0 items
+           EXTRA Tumblr #tagalog: HTTP 403, 0 items
+           EXTRA Medium #tagalog: HTTP 200, 10 items
+           EXTRA Mastodon #tagalog: HTTP 200, 30 items
+           EXTRA WordPress #pilipinas: HTTP 0, 0 items
+           EXTRA Tumblr #pilipinas: HTTP 403, 0 items
+           EXTRA Medium #pilipinas: HTTP 200, 10 items
+           EXTRA Mastodon #pilipinas: HTTP 200, 30 items
+           EXTRA WordPress #pinoyblog: HTTP 0, 0 items
+           EXTRA Tumblr #pinoyblog: HTTP 403, 0 items
+           EXTRA Medium #pinoyblog: HTTP 200, 0 items
+           EXTRA Mastodon #pinoyblog: HTTP 200, 0 items
+           EXTRA WordPress #kwentongpinoy: HTTP 0, 0 items
+           EXTRA Tumblr #kwentongpinoy: HTTP 403, 0 items
+           EXTRA Medium #kwentongpinoy: HTTP 200, 0 items
+           EXTRA Mastodon #kwentongpinoy: HTTP 200, 0 items
+           EXTRA web bing_web "PBA UAAP blog balita": 0 pages
+           EXTRA web duck_web "PBA UAAP blog balita": 0 pages
+           EXTRA web bing_web "Pinoy atleta": 0 pages
+           EXTRA web duck_web "Pinoy atleta": 0 pages
+           EXTRA videos "pba highlights": https://api.piped.private.coffee HTTP 200, 15 videos
+           EXTRA videos "gilas pilipinas": https://api.piped.private.coffee HTTP 200, 6 videos
+           EXTRA videos "pinoy volleyball highlights": https://api.piped.private.coffee HTTP 200, 1 videos
+           EXTRA added 80 posts from the wider internet
+Tekno     candidates=120 -> posts= 40 (videos/stories=0)
+           google: 0 items (0 requests ok)
+           bing: 0 items (4 requests ok)
+           GMA SciTech: 15 items (1 requests ok)
+           Inquirer Technology: 40 items (1 requests ok)
+           BusinessWorld Technology: 30 items (1 requests ok)
+           Unbox PH: 10 items (1 requests ok)
+           TechPinas: 0 items (1 requests ok)
+           Gizguide: 24 items (1 requests ok)
+           Gadgets Magazine: 10 items (1 requests ok)
+           Gadget Pilipinas: 10 items (1 requests ok)
+           Back End News: 25 items (1 requests ok)
+           REVU Philippines: 20 items (1 requests ok)
+           Technophile PH: 10 items (1 requests ok)
+           Tech Patrol: 18 items (1 requests ok)
+           Jam Online Gaming: 10 items (1 requests ok)
+           Davao Geek Hub: 10 items (1 requests ok)
+           bing_web "teknolohiya Pilipinas balita": 0 pages
+           duck_web "teknolohiya Pilipinas balita": 0 pages
+           bing_web "smartphone gadget Pilipinas": 0 pages
+           duck_web "smartphone gadget Pilipinas": 0 pages
+           YouTube MKBHD: channel not found
+           YouTube Mrwhosetheboss: channel not found
+           YouTube The Verge: channel not found
+           YouTube search "tech news philippines": HTTP 0
+           YouTube search "smartphone review philippines": HTTP 0
+           EXTRA Reddit search: HTTP 0, 0 items
+           EXTRA Reddit search: HTTP 0, 0 items
+           EXTRA Reddit Philippines: HTTP 0, 0 items
+           EXTRA WordPress #philippinestech: HTTP 0, 0 items
+           EXTRA Tumblr #philippinestech: HTTP 403, 0 items
+           EXTRA Medium #philippinestech: HTTP 200, 0 items
+           EXTRA Mastodon #philippinestech: HTTP 200, 2 items
+           EXTRA WordPress #gcash: HTTP 0, 0 items
+           EXTRA Tumblr #gcash: HTTP 403, 0 items
+           EXTRA Medium #gcash: HTTP 200, 10 items
+           EXTRA Mastodon #gcash: HTTP 200, 30 items
+           EXTRA WordPress #gadgets: HTTP 0, 0 items
+           EXTRA Tumblr #gadgets: HTTP 403, 0 items
+           EXTRA Medium #gadgets: HTTP 200, 10 items
+           EXTRA Mastodon #gadgets: HTTP 200, 30 items
+           EXTRA WordPress #smartphone: HTTP 0, 0 items
+           EXTRA Tumblr #smartphone: HTTP 403, 0 items
+           EXTRA Medium #smartphone: HTTP 200, 9 items
+           EXTRA Mastodon #smartphone: HTTP 200, 30 items
+           EXTRA WordPress #ai: HTTP 0, 0 items
+           EXTRA Tumblr #ai: HTTP 403, 0 items
+           EXTRA Medium #ai: HTTP 200, 10 items
+           EXTRA Mastodon #ai: HTTP 200, 30 items
+           EXTRA WordPress #android: HTTP 0, 0 items
+           EXTRA Tumblr #android: HTTP 403, 0 items
+           EXTRA Medium #android: HTTP 200, 10 items
+           EXTRA Mastodon #android: HTTP 200, 30 items
+           EXTRA WordPress #pinoy: HTTP 0, 0 items
+           EXTRA Tumblr #pinoy: HTTP 403, 0 items
+           EXTRA Medium #pinoy: HTTP 200, 10 items
+           EXTRA Mastodon #pinoy: HTTP 200, 30 items
+           EXTRA WordPress #pinay: HTTP 0, 0 items
+           EXTRA Tumblr #pinay: HTTP 403, 0 items
+           EXTRA Medium #pinay: HTTP 200, 7 items
+           EXTRA Mastodon #pinay: HTTP 200, 30 items
+           EXTRA WordPress #filipino: HTTP 0, 0 items
+           EXTRA Tumblr #filipino: HTTP 403, 0 items
+           EXTRA Medium #filipino: HTTP 200, 10 items
+           EXTRA Mastodon #filipino: HTTP 200, 30 items
+           EXTRA WordPress #tagalog: HTTP 0, 0 items
+           EXTRA Tumblr #tagalog: HTTP 403, 0 items
+           EXTRA Medium #tagalog: HTTP 200, 10 items
+           EXTRA Mastodon #tagalog: HTTP 200, 30 items
+           EXTRA WordPress #pilipinas: HTTP 0, 0 items
+           EXTRA Tumblr #pilipinas: HTTP 403, 0 items
+           EXTRA Medium #pilipinas: HTTP 200, 10 items
+           EXTRA Mastodon #pilipinas: HTTP 200, 30 items
+           EXTRA WordPress #pinoyblog: HTTP 0, 0 items
+           EXTRA Tumblr #pinoyblog: HTTP 403, 0 items
+           EXTRA Medium #pinoyblog: HTTP 200, 0 items
+           EXTRA Mastodon #pinoyblog: HTTP 200, 0 items
+           EXTRA WordPress #kwentongpinoy: HTTP 0, 0 items
+           EXTRA Tumblr #kwentongpinoy: HTTP 403, 0 items
+           EXTRA Medium #kwentongpinoy: HTTP 200, 0 items
+           EXTRA Mastodon #kwentongpinoy: HTTP 200, 0 items
+           EXTRA web bing_web "tech blog Philippines": 0 pages
+           EXTRA web duck_web "tech blog Philippines": 0 pages
+           EXTRA web bing_web "gadget review Pilipinas blog": 0 pages
+           EXTRA web duck_web "gadget review Pilipinas blog": 0 pages
+           EXTRA videos "tech news philippines": https://api.piped.private.coffee HTTP 200, 1 videos
+           EXTRA videos "smartphone review philippines": https://api.piped.private.coffee HTTP 200, 2 videos
+           EXTRA added 80 posts from the wider internet
+Pag-ibig  candidates=115 -> posts= 23 (videos/stories=3)
+           google: 0 items (0 requests ok)
+           bing: 0 items (4 requests ok)
+           Philstar Lifestyle: 20 items (1 requests ok)
+           GMA Lifestyle: 15 items (1 requests ok)
+           bing_web "kwento ng pag-ibig Pinoy": 0 pages
+           duck_web "kwento ng pag-ibig Pinoy": 0 pages
+           bing_web "hugot love story Pinoy": 0 pages
+           duck_web "hugot love story Pinoy": 0 pages
+           YouTube search "pinoy hugot love story": HTTP 0
+           YouTube search "pinoy couple story": HTTP 0
+           EXTRA Reddit search: HTTP 0, 0 items
+           EXTRA Reddit search: HTTP 0, 0 items
+           EXTRA Reddit search: HTTP 0, 0 items
+           EXTRA Reddit search: HTTP 0, 0 items
+           EXTRA WordPress #pinoylove: HTTP 0, 0 items
+           EXTRA Tumblr #pinoylove: HTTP 403, 0 items
+           EXTRA Medium #pinoylove: HTTP 200, 0 items
+           EXTRA Mastodon #pinoylove: HTTP 200, 0 items
+           EXTRA WordPress #hugot: HTTP 0, 0 items
+           EXTRA Tumblr #hugot: HTTP 403, 0 items
+           EXTRA Medium #hugot: HTTP 200, 5 items
+           EXTRA Mastodon #hugot: HTTP 200, 8 items
+           EXTRA WordPress #filipinolove: HTTP 0, 0 items
+           EXTRA Tumblr #filipinolove: HTTP 403, 0 items
+           EXTRA Medium #filipinolove: HTTP 200, 0 items
+           EXTRA Mastodon #filipinolove: HTTP 200, 0 items
+           EXTRA WordPress #relationship: HTTP 0, 0 items
+           EXTRA Tumblr #relationship: HTTP 403, 0 items
+           EXTRA Medium #relationship: HTTP 200, 10 items
+           EXTRA Mastodon #relationship: HTTP 200, 30 items
+           EXTRA WordPress #lovestory: HTTP 0, 0 items
+           EXTRA Tumblr #lovestory: HTTP 403, 0 items
+           EXTRA Medium #lovestory: HTTP 200, 10 items
+           EXTRA Mastodon #lovestory: HTTP 200, 30 items
+           EXTRA WordPress #pinoy: HTTP 0, 0 items
+           EXTRA Tumblr #pinoy: HTTP 403, 0 items
+           EXTRA Medium #pinoy: HTTP 200, 10 items
+           EXTRA Mastodon #pinoy: HTTP 200, 30 items
+           EXTRA WordPress #pinay: HTTP 0, 0 items
+           EXTRA Tumblr #pinay: HTTP 403, 0 items
+           EXTRA Medium #pinay: HTTP 200, 7 items
+           EXTRA Mastodon #pinay: HTTP 200, 30 items
+           EXTRA WordPress #filipino: HTTP 0, 0 items
+           EXTRA Tumblr #filipino: HTTP 403, 0 items
+           EXTRA Medium #filipino: HTTP 200, 10 items
+           EXTRA Mastodon #filipino: HTTP 200, 30 items
+           EXTRA WordPress #tagalog: HTTP 0, 0 items
+           EXTRA Tumblr #tagalog: HTTP 403, 0 items
+           EXTRA Medium #tagalog: HTTP 200, 10 items
+           EXTRA Mastodon #tagalog: HTTP 200, 30 items
+           EXTRA WordPress #pilipinas: HTTP 0, 0 items
+           EXTRA Tumblr #pilipinas: HTTP 403, 0 items
+           EXTRA Medium #pilipinas: HTTP 200, 10 items
+           EXTRA Mastodon #pilipinas: HTTP 200, 30 items
+           EXTRA WordPress #pinoyblog: HTTP 0, 0 items
+           EXTRA Tumblr #pinoyblog: HTTP 403, 0 items
+           EXTRA Medium #pinoyblog: HTTP 200, 0 items
+           EXTRA Mastodon #pinoyblog: HTTP 200, 0 items
+           EXTRA WordPress #kwentongpinoy: HTTP 0, 0 items
+           EXTRA Tumblr #kwentongpinoy: HTTP 403, 0 items
+           EXTRA Medium #kwentongpinoy: HTTP 200, 0 items
+           EXTRA Mastodon #kwentongpinoy: HTTP 200, 0 items
+           EXTRA web bing_web "hugot pinoy blog": 0 pages
+           EXTRA web duck_web "hugot pinoy blog": 0 pages
+           EXTRA web bing_web "kwento ng pag-ibig blog Pilipinas": 0 pages
+           EXTRA web duck_web "kwento ng pag-ibig blog Pilipinas": 0 pages
+           EXTRA videos "pinoy hugot love story": https://api.piped.private.coffee HTTP 200, 3 videos
+           EXTRA videos "pinoy couple story": https://api.piped.private.coffee HTTP 200, 2 videos
+           EXTRA added 80 posts from the wider internet
+Lokal     candidates=120 -> posts= 38 (videos/stories=5)
+           google: 0 items (0 requests ok)
+           bing: 0 items (4 requests ok)
+           Philstar Nation: 10 items (1 requests ok)
+           GMA Regions: 15 items (1 requests ok)
+           Cebu Daily News: 10 items (1 requests ok)
+           Pilipino Star Probinsiya: 10 items (1 requests ok)
+           The Freeman: 10 items (1 requests ok)
+           SunStar: 40 items (1 requests ok)
+           Davao Today: 5 items (1 requests ok)
+           Panay News: 10 items (1 requests ok)
+           Visayan Daily Star: 10 items (1 requests ok)
+           Punto Central Luzon: 10 items (1 requests ok)
+           Metro Cebu News: 10 items (1 requests ok)
+           Summit Express: 0 items (1 requests ok)
+           bing_web "balita probinsya Pilipinas": 0 pages
+           duck_web "balita probinsya Pilipinas": 0 pages
+           bing_web "lokal na balita Cebu Davao": 0 pages
+           duck_web "lokal na balita Cebu Davao": 0 pages
+           YouTube PTV Philippines: channel not found
+           YouTube NET25: channel not found
+           YouTube search "probinsya pinoy": HTTP 0
+           YouTube search "pinoy barangay life": HTTP 0
+           EXTRA Reddit search: HTTP 0, 0 items
+           EXTRA Reddit search: HTTP 0, 0 items
+           EXTRA Reddit Philippines: HTTP 0, 0 items
+           EXTRA WordPress #cebu: HTTP 0, 0 items
+           EXTRA Tumblr #cebu: HTTP 403, 0 items
+           EXTRA Medium #cebu: HTTP 200, 10 items
+           EXTRA Mastodon #cebu: HTTP 200, 30 items
+           EXTRA WordPress #davao: HTTP 0, 0 items
+           EXTRA Tumblr #davao: HTTP 403, 0 items
+           EXTRA Medium #davao: HTTP 200, 10 items
+           EXTRA Mastodon #davao: HTTP 200, 30 items
+           EXTRA WordPress #iloilo: HTTP 0, 0 items
+           EXTRA Tumblr #iloilo: HTTP 403, 0 items
+           EXTRA Medium #iloilo: HTTP 200, 10 items
+           EXTRA Mastodon #iloilo: HTTP 200, 30 items
+           EXTRA WordPress #baguio: HTTP 0, 0 items
+           EXTRA Tumblr #baguio: HTTP 403, 0 items
+           EXTRA Medium #baguio: HTTP 200, 8 items
+           EXTRA Mastodon #baguio: HTTP 200, 30 items
+           EXTRA WordPress #mindanao: HTTP 0, 0 items
+           EXTRA Tumblr #mindanao: HTTP 403, 0 items
+           EXTRA Medium #mindanao: HTTP 200, 10 items
+           EXTRA Mastodon #mindanao: HTTP 200, 30 items
+           EXTRA WordPress #philippines: HTTP 0, 0 items
+           EXTRA Tumblr #philippines: HTTP 403, 0 items
+           EXTRA Medium #philippines: HTTP 200, 10 items
+           EXTRA Mastodon #philippines: HTTP 200, 30 items
+           EXTRA WordPress #pinoy: HTTP 0, 0 items
+           EXTRA Tumblr #pinoy: HTTP 403, 0 items
+           EXTRA Medium #pinoy: HTTP 200, 10 items
+           EXTRA Mastodon #pinoy: HTTP 200, 30 items
+           EXTRA WordPress #pinay: HTTP 0, 0 items
+           EXTRA Tumblr #pinay: HTTP 403, 0 items
+           EXTRA Medium #pinay: HTTP 200, 7 items
+           EXTRA Mastodon #pinay: HTTP 200, 30 items
+           EXTRA WordPress #filipino: HTTP 0, 0 items
+           EXTRA Tumblr #filipino: HTTP 403, 0 items
+           EXTRA Medium #filipino: HTTP 200, 10 items
+           EXTRA Mastodon #filipino: HTTP 200, 30 items
+           EXTRA WordPress #tagalog: HTTP 0, 0 items
+           EXTRA Tumblr #tagalog: HTTP 403, 0 items
+           EXTRA Medium #tagalog: HTTP 200, 10 items
+           EXTRA Mastodon #tagalog: HTTP 200, 30 items
+           EXTRA WordPress #pilipinas: HTTP 0, 0 items
+           EXTRA Tumblr #pilipinas: HTTP 403, 0 items
+           EXTRA Medium #pilipinas: HTTP 200, 10 items
+           EXTRA Mastodon #pilipinas: HTTP 200, 30 items
+           EXTRA WordPress #pinoyblog: HTTP 0, 0 items
+           EXTRA Tumblr #pinoyblog: HTTP 403, 0 items
+           EXTRA Medium #pinoyblog: HTTP 200, 0 items
+           EXTRA Mastodon #pinoyblog: HTTP 200, 0 items
+           EXTRA WordPress #kwentongpinoy: HTTP 0, 0 items
+           EXTRA Tumblr #kwentongpinoy: HTTP 403, 0 items
+           EXTRA Medium #kwentongpinoy: HTTP 200, 0 items
+           EXTRA Mastodon #kwentongpinoy: HTTP 200, 0 items
+           EXTRA web bing_web "balita probinsya blog": 0 pages
+           EXTRA web duck_web "balita probinsya blog": 0 pages
+           EXTRA web bing_web "Cebu Davao Iloilo blog balita": 0 pages
+           EXTRA web duck_web "Cebu Davao Iloilo blog balita": 0 pages
+           EXTRA videos "probinsya pinoy": https://api.piped.private.coffee HTTP 200, 2 videos
+           EXTRA videos "pinoy barangay life": https://api.piped.private.coffee HTTP 200, 4 videos
+           EXTRA added 80 posts from the wider internet
+
+TOTAL posts saved: 367
+
+=== WHY POSTS WERE DROPPED ===
+no picture: 6
+not Tagalog or English: 43
+off topic per column: {'haha': 42, 'chika': 2, 'pagkain': 3, 'libangan': 1, 'tekno': 1}
+HAHA-CHECK feed | from=Inquirer Lifestyle | result=pagkain | Festive feasts make the season shine at City of Dreams Manil
+HAHA-CHECK feed | from=Rappler | result=None | The Philippines’ journey to the Oscars, then and now
+HAHA-CHECK feed | from=Rappler | result=None | UP’s Tanghal Tertulia recognized in 39th Aliw Awards
+HAHA-CHECK feed | from=Rappler | result=libangan | National Artist for Music Fides Cuyugan-Asensio dies at 97
+HAHA-CHECK feed | from=Rappler | result=None | Filipino engineer swaps labor camps for Dubai radio
+HAHA-CHECK feed | from=Rappler | result=None | The week in photos: December 12-18, 2026
+HAHA-CHECK feed | from=Inquirer Lifestyle | result=pagkain | No twist, just tradition: Miggy Moreno’s recipe for success
+HAHA-CHECK feed | from=Inquirer Lifestyle | result=None | ‘Filipiñana,’ ‘Agapito’ wake up to history
+HAHA-CHECK feed | from=Inquirer Lifestyle | result=None | The best moments in Philippine sports this year
+HAHA-CHECK web | from=Maria Filipina Milf | result=None | 😇🪽 or 😈? Click my link to see more 💦 or just have fun chatti
+HAHA-CHECK web | from=medium | result=None | We don’t have to stop; things can still get better.
+HAHA-CHECK web | from=medium | result=None | unti-unti na bang nawawala ang kahulugan ng pasko?
+HAHA-CHECK web | from=Nearskill | AI & Tec | result=None | Business Analyst (Tagalog Language) | Remote – NearSkill
+HAHA-CHECK web | from=medium | result=None | Noong marunong pa akong mangarap.
+HAHA-CHECK web | from=Maria Filipina Milf | result=None | Do you like your peaches extra juicy? 💦🍑 Click my link, have
+HAHA-CHECK web | from=Maria Filipina Milf | result=None | Mirror, mirror on the wall, can you handle my hottest drop a
+HAHA-CHECK web | from=medium | result=tekno | Type Baybayin Yourself: The Free Online Keyboard, No App Nee
+HAHA-CHECK web | from=medium | result=None | you hurt me more than you’ve loved me. and im already forget
+HAHA-CHECK web | from=Max barako | result=None | Follow me on my telegram T.me/daddymax22 # pinoydaddy # pino
+HAHA-CHECK web | from=medium | result=None | Ang hirap Pala kumita ng pera, pero bakit parang ang dali la
+HAHA-CHECK web | from=Maria Filipina Milf | result=None | Should I let you see the nice or naughty side of me? 😉 Click
+HAHA-CHECK web | from=medium | result=None | Baybayin Numbers: Why There Is No Digit for 5
+HAHA-CHECK web | from=medium | result=None | Nadamay ka pa sa gulo ng isipan ko
+HAHA-CHECK web | from=Maria Filipina Milf | result=None | Got a big appetite? 😉 Click my link to chat with me 😉 ➡️ htt
+HAHA-CHECK web | from=medium | result=None | Baybayin vs Alibata: Two Names, One Script
