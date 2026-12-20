@@ -7,6 +7,7 @@ import '../services/auth_service.dart';
 import '../widgets/post_card.dart';
 import 'video_screen.dart';
 import 'create_post_screen.dart';
+import 'profile_screen.dart';
 
 class HomeScreen extends StatefulWidget {
   const HomeScreen({super.key});
@@ -139,26 +140,19 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
         centerTitle: true,
         actions: [
           IconButton(
-            tooltip: auth.isLoggedIn ? 'Sign out' : 'Sign in',
-            icon: Icon(auth.isLoggedIn ? Icons.logout : Icons.person_outline),
-            onPressed: () async {
-              if (auth.isLoggedIn) {
-                final sure = await showDialog<bool>(
-                  context: context,
-                  builder: (ctx) => AlertDialog(
-                    title: const Text('Sign out?'),
-                    content: Text(auth.email ?? auth.displayName ?? ''),
-                    actions: [
-                      TextButton(
-                          onPressed: () => Navigator.pop(ctx, false),
-                          child: const Text('No')),
-                      FilledButton(
-                          onPressed: () => Navigator.pop(ctx, true),
-                          child: const Text('Sign out')),
-                    ],
+            tooltip: auth.isLoggedIn ? 'My profile' : 'Sign in',
+            icon: Icon(auth.isLoggedIn ? Icons.account_circle : Icons.person_outline),
+            onPressed: () {
+              if (auth.isLoggedIn && auth.userId != null) {
+                Navigator.push(
+                  context,
+                  MaterialPageRoute(
+                    builder: (_) => ProfileScreen(
+                      userId: auth.userId!,
+                      name: auth.displayName,
+                    ),
                   ),
                 );
-                if (sure == true) await auth.signOut();
               } else {
                 _showLoginDialog();
               }
