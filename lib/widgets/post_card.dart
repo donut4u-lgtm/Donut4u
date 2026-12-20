@@ -24,6 +24,8 @@ Uint8List? _photoBytes(String url) {
   }
 }
 
+const double _imageHeight = 190;
+
 class PostCard extends StatelessWidget {
   final Post post;
   final VoidCallback? onTapStoryOrVideo;
@@ -56,160 +58,206 @@ class PostCard extends StatelessWidget {
       onTap = () => _openArticle(context);
     }
 
+    final topicColor = _colorForTopic(post.topic);
+    // News shows the real publisher (for example "Inquirer"). Posts written
+    // by people show the person's name.
+    final shownName = (!post.isUserPost &&
+            post.sourceName != null &&
+            post.sourceName!.isNotEmpty)
+        ? post.sourceName!
+        : post.authorName;
+
     return Card(
       margin: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
       elevation: 1,
+      color: Colors.white,
+      surfaceTintColor: Colors.transparent,
+      clipBehavior: Clip.antiAlias,
       shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
-      child: InkWell(
-        borderRadius: BorderRadius.circular(12),
-        onTap: onTap,
-        child: Padding(
-          padding: const EdgeInsets.all(14),
+      child: Container(
+        decoration: BoxDecoration(
+          border: Border(left: BorderSide(color: topicColor, width: 4)),
+        ),
+        child: InkWell(
+          onTap: onTap,
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Row(
-                children: [
-                  CircleAvatar(
-                    radius: 16,
-                    backgroundColor: _colorForTopic(post.topic),
-                    child: Text(
-                      post.authorName.isNotEmpty ? post.authorName[0].toUpperCase() : '?',
-                      style: const TextStyle(color: Colors.white, fontWeight: FontWeight.bold, fontSize: 13),
-                    ),
-                  ),
-                  const SizedBox(width: 10),
-                  Expanded(
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Text(
-                          post.authorName,
-                          style: const TextStyle(fontWeight: FontWeight.w600, fontSize: 13),
+              // Picture first, like a magazine.
+              if (hasImage)
+                post.mediaUrl!.startsWith('data:image')
+                    ? _memoryPhoto(post.mediaUrl!)
+                    : CachedNetworkImage(
+                        imageUrl: post.mediaUrl!,
+                        width: double.infinity,
+                        height: _imageHeight,
+                        fit: BoxFit.cover,
+                        placeholder: (context, url) => Container(
+                          height: _imageHeight,
+                          color: Colors.grey.shade200,
                         ),
+                        errorWidget: (context, url, error) => const SizedBox.shrink(),
+                      ),
+              if (isMedia)
+                SizedBox(
+                  height: _imageHeight,
+                  width: double.infinity,
+                  child: Stack(
+                    fit: StackFit.expand,
+                    children: [
+                      Container(color: Colors.black87),
+                      if (post.mediaUrl != null && post.mediaUrl!.startsWith('http'))
+                        CachedNetworkImage(
+                          imageUrl: post.mediaUrl!,
+                          fit: BoxFit.cover,
+                          errorWidget: (context, url, error) => const SizedBox.shrink(),
+                        ),
+                      Container(color: Colors.black26),
+                      Center(
+                        child: Icon(
+                          Icons.play_circle_fill,
+                          size: 60,
+                          color: Colors.white.withOpacity(0.95),
+                        ),
+                      ),
+                      Positioned(
+                        left: 10,
+                        top: 10,
+                        child: Container(
+                          padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
+                          decoration: BoxDecoration(
+                            color: post.type == PostType.story
+                                ? Colors.purple.shade100
+                                : Colors.blue.shade100,
+                            borderRadius: BorderRadius.circular(20),
+                          ),
+                          child: Text(
+                            post.type == PostType.story ? 'STORY' : 'VIDEO',
+                            style: TextStyle(
+                              fontSize: 10,
+                              fontWeight: FontWeight.bold,
+                              color: post.type == PostType.story
+                                  ? Colors.purple.shade800
+                                  : Colors.blue.shade800,
+                            ),
+                          ),
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+              Padding(
+                padding: const EdgeInsets.fromLTRB(14, 12, 14, 8),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Row(
+                      children: [
+                        CircleAvatar(
+                          radius: 14,
+                          backgroundColor: topicColor,
+                          child: Text(
+                            shownName.isNotEmpty ? shownName[0].toUpperCase() : '?',
+                            style: const TextStyle(
+                              color: Colors.white,
+                              fontWeight: FontWeight.bold,
+                              fontSize: 12,
+                            ),
+                          ),
+                        ),
+                        const SizedBox(width: 8),
+                        Expanded(
+                          child: Text(
+                            shownName,
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            style: const TextStyle(fontWeight: FontWeight.w700, fontSize: 13),
+                          ),
+                        ),
+                        const SizedBox(width: 8),
+                        _topicChip(topicColor),
+                        const SizedBox(width: 8),
                         Text(
-                          '${post.topic} • ${_timeAgo(post.createdAt)}',
+                          _timeAgo(post.createdAt),
                           style: TextStyle(fontSize: 11, color: Colors.grey.shade600),
                         ),
                       ],
                     ),
-                  ),
-                  if (isMedia)
-                    Container(
-                      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
-                      decoration: BoxDecoration(
-                        color: post.type == PostType.story ? Colors.purple.shade100 : Colors.blue.shade100,
-                        borderRadius: BorderRadius.circular(20),
-                      ),
-                      child: Text(
-                        post.type == PostType.story ? 'STORY' : 'VIDEO',
-                        style: TextStyle(
-                          fontSize: 10,
-                          fontWeight: FontWeight.bold,
-                          color: post.type == PostType.story ? Colors.purple.shade800 : Colors.blue.shade800,
-                        ),
+                    const SizedBox(height: 10),
+                    Text(
+                      post.title,
+                      style: const TextStyle(
+                        fontWeight: FontWeight.w800,
+                        fontSize: 17,
+                        height: 1.25,
                       ),
                     ),
-                ],
-              ),
-              const SizedBox(height: 10),
-              Text(post.title, style: const TextStyle(fontWeight: FontWeight.w700, fontSize: 16)),
-              const SizedBox(height: 6),
-              Text(post.body, style: TextStyle(fontSize: 14, color: Colors.grey.shade800, height: 1.35)),
-              if (hasImage) ...[
-                const SizedBox(height: 12),
-                ClipRRect(
-                  borderRadius: BorderRadius.circular(10),
-                  child: post.mediaUrl!.startsWith('data:image')
-                      ? _memoryPhoto(post.mediaUrl!)
-                      : CachedNetworkImage(
-                          imageUrl: post.mediaUrl!,
-                          width: double.infinity,
-                          height: 180,
-                          fit: BoxFit.cover,
-                          placeholder: (context, url) => Container(
-                            height: 180,
-                            color: Colors.grey.shade200,
-                          ),
-                          errorWidget: (context, url, error) => const SizedBox.shrink(),
-                        ),
-                ),
-              ],
-              if (isMedia) ...[
-                const SizedBox(height: 12),
-                ClipRRect(
-                  borderRadius: BorderRadius.circular(10),
-                  child: SizedBox(
-                    height: 190,
-                    width: double.infinity,
-                    child: Stack(
-                      fit: StackFit.expand,
+                    if (post.body.isNotEmpty) ...[
+                      const SizedBox(height: 6),
+                      Text(
+                        post.body,
+                        maxLines: 3,
+                        overflow: TextOverflow.ellipsis,
+                        style: TextStyle(fontSize: 14, color: Colors.grey.shade800, height: 1.35),
+                      ),
+                    ],
+                    const SizedBox(height: 8),
+                    Row(
                       children: [
-                        Container(color: Colors.black87),
-                        if (post.mediaUrl != null && post.mediaUrl!.startsWith('http'))
-                          CachedNetworkImage(
-                            imageUrl: post.mediaUrl!,
-                            fit: BoxFit.cover,
-                            errorWidget: (context, url, error) => const SizedBox.shrink(),
+                        LikeButton(post: post),
+                        const SizedBox(width: 16),
+                        CommentCount(post: post),
+                        const Spacer(),
+                        if (post.isUserPost)
+                          Container(
+                            padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
+                            decoration: BoxDecoration(
+                              color: Colors.blue.shade50,
+                              borderRadius: BorderRadius.circular(4),
+                            ),
+                            child: Text(
+                              'USER',
+                              style: TextStyle(
+                                fontSize: 10,
+                                color: Colors.blue.shade700,
+                                fontWeight: FontWeight.bold,
+                              ),
+                            ),
+                          )
+                        else if (hasSource && !isMedia)
+                          TextButton.icon(
+                            style: TextButton.styleFrom(
+                              padding: const EdgeInsets.symmetric(horizontal: 6),
+                              minimumSize: const Size(0, 32),
+                              tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+                            ),
+                            onPressed: () => _openArticle(context),
+                            icon: const Icon(Icons.article_outlined, size: 16),
+                            label: const Text('Basahin'),
                           ),
-                        Container(color: Colors.black26),
-                        Center(
-                          child: Icon(
-                            Icons.play_circle_fill,
-                            size: 60,
-                            color: Colors.white.withOpacity(0.95),
-                          ),
-                        ),
                       ],
                     ),
-                  ),
+                  ],
                 ),
-              ],
-              const SizedBox(height: 10),
-              Row(
-                children: [
-                  LikeButton(post: post),
-                  const SizedBox(width: 16),
-                  CommentCount(post: post),
-                  const Spacer(),
-                  if (post.isUserPost)
-                    Container(
-                      padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
-                      decoration: BoxDecoration(
-                        color: Colors.blue.shade50,
-                        borderRadius: BorderRadius.circular(4),
-                      ),
-                      child: Text('USER', style: TextStyle(fontSize: 10, color: Colors.blue.shade700, fontWeight: FontWeight.bold)),
-                    )
-                  else if (post.sourceName != null)
-                    Flexible(
-                      child: Text(
-                        post.sourceName!,
-                        overflow: TextOverflow.ellipsis,
-                        style: TextStyle(fontSize: 11, color: Colors.grey.shade700, fontWeight: FontWeight.w600),
-                      ),
-                    ),
-                ],
               ),
-              if (hasSource && !isMedia) ...[
-                const SizedBox(height: 6),
-                Align(
-                  alignment: Alignment.centerLeft,
-                  child: TextButton.icon(
-                    style: TextButton.styleFrom(
-                      padding: EdgeInsets.zero,
-                      minimumSize: const Size(0, 32),
-                      tapTargetSize: MaterialTapTargetSize.shrinkWrap,
-                    ),
-                    onPressed: () => _openArticle(context),
-                    icon: const Icon(Icons.article_outlined, size: 16),
-                    label: const Text('Basahin'),
-                  ),
-                ),
-              ],
             ],
           ),
         ),
+      ),
+    );
+  }
+
+  Widget _topicChip(Color color) {
+    final text = Color.alphaBlend(Colors.black.withOpacity(0.25), color);
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
+      decoration: BoxDecoration(
+        color: color.withOpacity(0.14),
+        borderRadius: BorderRadius.circular(20),
+      ),
+      child: Text(
+        post.topic,
+        style: TextStyle(fontSize: 10.5, fontWeight: FontWeight.w700, color: text),
       ),
     );
   }
@@ -220,19 +268,9 @@ class PostCard extends StatelessWidget {
     return Image.memory(
       bytes,
       width: double.infinity,
-      height: 180,
+      height: _imageHeight,
       fit: BoxFit.cover,
       gaplessPlayback: true,
-    );
-  }
-
-  Widget _action(IconData icon, String label) {
-    return Row(
-      children: [
-        Icon(icon, size: 18, color: Colors.grey.shade700),
-        const SizedBox(width: 4),
-        Text(label, style: TextStyle(fontSize: 13, color: Colors.grey.shade700)),
-      ],
     );
   }
 
@@ -258,6 +296,7 @@ class PostCard extends StatelessWidget {
     final diff = DateTime.now().difference(dt);
     if (diff.inSeconds < 60) return '${diff.inSeconds}s';
     if (diff.inMinutes < 60) return '${diff.inMinutes}m';
-    return '${diff.inHours}h';
+    if (diff.inHours < 48) return '${diff.inHours}h';
+    return '${diff.inDays}d';
   }
 }
