@@ -41,6 +41,11 @@ jobs:
           mv "$RUNNER_TEMP/generated/android" android
 
       - name: Configure Android and launcher icon
+        env:
+          KS_B64: ${{ secrets.DONUT4U_KS_BASE64 }}
+          KS_PASSWORD: ${{ secrets.DONUT4U_KS_PASSWORD }}
+          KS_ALIAS: ${{ secrets.DONUT4U_KS_ALIAS }}
+          KS_KEYPASS: ${{ secrets.DONUT4U_KS_KEYPASS }}
         run: |
           python3 -m pip install --user cairosvg
 
@@ -81,6 +86,21 @@ jobs:
               "JAQdPTfimJD3J+/Nk9NferxXvRlotcwRO1HMvAQU/cMjIoyZD+tlYvuhJsrnkw9z"
               "YGUCAicQ"
           )
+          import os
+
+          ks_b64 = os.environ.get("KS_B64", "").strip()
+          if ks_b64:
+              key_b64 = ks_b64
+              store_pw = os.environ["KS_PASSWORD"]
+              key_alias = os.environ["KS_ALIAS"]
+              key_pw = os.environ["KS_KEYPASS"]
+              print("Signing with the private donut4u release key")
+          else:
+              store_pw = "android"
+              key_alias = "androiddebugkey"
+              key_pw = "android"
+              print("WARNING: private key secrets missing, using the old key")
+
           (root / "app" / "donut4u-debug.keystore").write_bytes(
               base64.b64decode(key_b64)
           )
@@ -89,12 +109,17 @@ jobs:
               signingConfigs {
                   getByName("debug") {
                       storeFile = file("donut4u-debug.keystore")
-                      storePassword = "android"
-                      keyAlias = "androiddebugkey"
-                      keyPassword = "android"
+                      storePassword = "@@SP@@"
+                      keyAlias = "@@KA@@"
+                      keyPassword = "@@KP@@"
                   }
               }
           '''
+          signing = (
+              signing.replace("@@SP@@", store_pw)
+              .replace("@@KA@@", key_alias)
+              .replace("@@KP@@", key_pw)
+          )
           if "android {" not in content:
               raise SystemExit("ERROR: android block not found")
           content = content.replace("android {", signing, 1)
