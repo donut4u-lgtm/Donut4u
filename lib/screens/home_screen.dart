@@ -133,8 +133,8 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
     return Scaffold(
       appBar: AppBar(
         title: const Text(
-          'donut4u',
-          style: TextStyle(fontWeight: FontWeight.w800, letterSpacing: -0.5),
+          'Donut4U Magazine',
+          style: TextStyle(fontSize: 19, fontWeight: FontWeight.w800, letterSpacing: -0.5),
         ),
         centerTitle: true,
         actions: [
@@ -193,7 +193,7 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
                   child: Text(
                     feed.lastRefresh == null
                         ? 'Starting...'
-                        : 'Live • Updates every 1 min$newBadge • Last: ${_formatTime(feed.lastRefresh!)}',
+                        : 'Live • Updates every 2 hours$newBadge • Last: ${_formatTime(feed.lastRefresh!)}',
                     style: TextStyle(fontSize: 12, color: Colors.green.shade800),
                   ),
                 ),
