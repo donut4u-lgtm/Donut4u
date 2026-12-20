@@ -43,9 +43,9 @@ class _CreatePostScreenState extends State<CreatePostScreen> {
       // Small photo: it is saved inside the post (free, no extra storage).
       final XFile? file = await _picker.pickImage(
         source: source,
-        maxWidth: 900,
-        maxHeight: 900,
-        imageQuality: 55,
+        maxWidth: 720,
+        maxHeight: 720,
+        imageQuality: 45,
       );
       if (file != null) {
         setState(() {
@@ -104,7 +104,7 @@ class _CreatePostScreenState extends State<CreatePostScreen> {
     if (_pickedFile != null) {
       try {
         final bytes = await _pickedFile!.readAsBytes();
-        if (bytes.length > 700 * 1024) {
+        if (bytes.length > 350 * 1024) {
           _say('The photo is too big. Please choose a smaller one.');
           setState(() => _isSubmitting = false);
           return;
