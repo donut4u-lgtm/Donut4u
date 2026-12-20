@@ -212,7 +212,7 @@ jobs:
 
           xml = xml.replace(
               'android:label="app"',
-              'android:label="Donut4U"'
+              'android:label="Donut4U Mag"'
           )
 
           manifest.write_text(xml)
