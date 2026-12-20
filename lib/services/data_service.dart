@@ -113,7 +113,7 @@ class DataService {
             .collection('posts')
             .where('createdAt', isGreaterThan: cutoff.toIso8601String())
             .orderBy('createdAt', descending: true)
-            .limit(50)
+            .limit(25)
             .get()
             .timeout(const Duration(seconds: 15));
         return snap.docs.map((d) => Post.fromMap(d.data())).toList();
