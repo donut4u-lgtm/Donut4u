@@ -50,7 +50,7 @@ class Donut4uApp extends StatelessWidget {
         ),
       ],
       child: MaterialApp(
-        title: 'donut4u',
+        title: 'Donut4U Magazine',
         debugShowCheckedModeBanner: false,
         theme: ThemeData(
           colorScheme: ColorScheme.fromSeed(
