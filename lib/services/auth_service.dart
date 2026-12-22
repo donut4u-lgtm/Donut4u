@@ -150,6 +150,29 @@ class AuthService extends ChangeNotifier {
     }
   }
 
+  /// Changes the name that other people see. Returns null when OK.
+  Future<String?> changeName(String name) async {
+    final n = name.trim();
+    if (n.length < 2) return 'Name: at least 2 letters.';
+    if (n.length > 40) return 'Name: 40 letters only.';
+    if (n.contains('@')) return 'Please do not use an email as your name.';
+    try {
+      if (_firebaseReady) {
+        final user = FirebaseAuth.instance.currentUser;
+        if (user == null) return 'Please sign in again.';
+        await user.updateDisplayName(n).timeout(const Duration(seconds: 15));
+      } else {
+        final prefs = await SharedPreferences.getInstance();
+        await prefs.setString('displayName', n);
+      }
+    } catch (_) {
+      return 'Could not save the name. Check your internet.';
+    }
+    _displayName = n;
+    notifyListeners();
+    return null;
+  }
+
   Future<void> signOut() async {
     if (_firebaseReady) {
       try {
