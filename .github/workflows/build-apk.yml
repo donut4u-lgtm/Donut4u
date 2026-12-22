@@ -5,6 +5,9 @@ on:
   push:
     branches: [main, master]
 
+permissions:
+  contents: write
+
 jobs:
   build:
     runs-on: ubuntu-latest
@@ -273,3 +276,14 @@ jobs:
           path: build/app/outputs/flutter-apk/app-release.apk
           if-no-files-found: error
           retention-days: 30
+
+      - name: Publish public download link
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          cp build/app/outputs/flutter-apk/app-release.apk donut4u.apk
+          gh release create "v${GITHUB_RUN_NUMBER}" donut4u.apk \
+            --target "$GITHUB_SHA" \
+            --title "donut4u v${GITHUB_RUN_NUMBER}" \
+            --notes "I-download ang donut4u.apk at i-install." \
+            --latest
