@@ -4,6 +4,7 @@ import 'package:cached_network_image/cached_network_image.dart';
 import 'package:flutter/material.dart';
 import '../models/post.dart';
 import '../screens/article_screen.dart';
+import '../screens/profile_screen.dart';
 import 'comment_count.dart';
 import 'like_button.dart';
 
@@ -43,6 +44,15 @@ class PostCard extends StatelessWidget {
     );
   }
 
+  void _openProfile(BuildContext context) {
+    Navigator.push(
+      context,
+      MaterialPageRoute(
+        builder: (_) => ProfileScreen(userId: post.authorId, name: post.authorName),
+      ),
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     final isMedia = post.type == PostType.story || post.type == PostType.video;
@@ -57,6 +67,12 @@ class PostCard extends StatelessWidget {
     } else if (hasSource) {
       onTap = () => _openArticle(context);
     }
+
+    // Only people have profiles, not news sources. Inside a profile page
+    // we don't open the same profile again.
+    final canOpenProfile = post.isUserPost &&
+        post.authorId.isNotEmpty &&
+        context.findAncestorWidgetOfExactType<ProfileScreen>() == null;
 
     final topicColor = _colorForTopic(post.topic);
     // News shows the real publisher (for example "Inquirer"). Posts written
@@ -153,25 +169,39 @@ class PostCard extends StatelessWidget {
                   children: [
                     Row(
                       children: [
-                        CircleAvatar(
-                          radius: 14,
-                          backgroundColor: topicColor,
-                          child: Text(
-                            shownName.isNotEmpty ? shownName[0].toUpperCase() : '?',
-                            style: const TextStyle(
-                              color: Colors.white,
-                              fontWeight: FontWeight.bold,
-                              fontSize: 12,
-                            ),
-                          ),
-                        ),
-                        const SizedBox(width: 8),
+                        // Tap the picture or name of a person to see the profile.
                         Expanded(
-                          child: Text(
-                            shownName,
-                            maxLines: 1,
-                            overflow: TextOverflow.ellipsis,
-                            style: const TextStyle(fontWeight: FontWeight.w700, fontSize: 13),
+                          child: InkWell(
+                            onTap: canOpenProfile ? () => _openProfile(context) : null,
+                            borderRadius: BorderRadius.circular(20),
+                            child: Padding(
+                              padding: const EdgeInsets.symmetric(vertical: 4),
+                              child: Row(
+                                children: [
+                                  CircleAvatar(
+                                    radius: 14,
+                                    backgroundColor: topicColor,
+                                    child: Text(
+                                      shownName.isNotEmpty ? shownName[0].toUpperCase() : '?',
+                                      style: const TextStyle(
+                                        color: Colors.white,
+                                        fontWeight: FontWeight.bold,
+                                        fontSize: 12,
+                                      ),
+                                    ),
+                                  ),
+                                  const SizedBox(width: 8),
+                                  Expanded(
+                                    child: Text(
+                                      shownName,
+                                      maxLines: 1,
+                                      overflow: TextOverflow.ellipsis,
+                                      style: const TextStyle(fontWeight: FontWeight.w700, fontSize: 13),
+                                    ),
+                                  ),
+                                ],
+                              ),
+                            ),
                           ),
                         ),
                         const SizedBox(width: 8),
