@@ -123,6 +123,61 @@ class _ProfileScreenState extends State<ProfileScreen> {
     if (mounted) setState(() => _busy = false);
   }
 
+  Future<void> _editName() async {
+    final auth = context.read<AuthService>();
+    final ctrl = TextEditingController(text: auth.displayName ?? '');
+    final ok = await showDialog<bool>(
+      context: context,
+      builder: (ctx) => AlertDialog(
+        title: const Text('My name'),
+        content: TextField(
+          controller: ctrl,
+          maxLength: 40,
+          textCapitalization: TextCapitalization.words,
+          decoration: const InputDecoration(hintText: 'Name that people will see'),
+        ),
+        actions: [
+          TextButton(onPressed: () => Navigator.pop(ctx, false), child: const Text('Cancel')),
+          FilledButton(onPressed: () => Navigator.pop(ctx, true), child: const Text('Save')),
+        ],
+      ),
+    );
+    if (ok != true || !mounted) return;
+
+    setState(() => _busy = true);
+    final error = await auth.changeName(ctrl.text);
+    if (error != null) {
+      _say(error);
+    } else {
+      try {
+        await _saveProfile(auth);
+        _savedName = auth.displayName;
+        await _renameMyPosts(_myName(auth));
+        _say('Name saved.');
+      } catch (e) {
+        _say('Name changed, but old posts were not updated. Save it again later.');
+      }
+      if (mounted) await _load();
+    }
+    if (mounted) setState(() => _busy = false);
+  }
+
+  /// Puts the new name on the posts this person already made.
+  Future<void> _renameMyPosts(String name) async {
+    final snap = await _db
+        .collection('posts')
+        .where('authorId', isEqualTo: widget.userId)
+        .limit(400)
+        .get()
+        .timeout(const Duration(seconds: 15));
+    if (snap.docs.isEmpty) return;
+    final batch = _db.batch();
+    for (final d in snap.docs) {
+      batch.update(d.reference, {'authorName': name});
+    }
+    await batch.commit().timeout(const Duration(seconds: 15));
+  }
+
   Future<void> _changePhoto() async {
     final auth = context.read<AuthService>();
     try {
@@ -177,7 +232,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
       context: context,
       builder: (ctx) => AlertDialog(
         title: const Text('Sign out?'),
-        content: Text(auth.email ?? auth.displayName ?? ''),
+        content: Text(auth.displayName ?? ''),
         actions: [
           TextButton(onPressed: () => Navigator.pop(ctx, false), child: const Text('No')),
           FilledButton(onPressed: () => Navigator.pop(ctx, true), child: const Text('Sign out')),
@@ -329,8 +384,12 @@ class _ProfileScreenState extends State<ProfileScreen> {
                     name,
                     style: const TextStyle(fontSize: 20, fontWeight: FontWeight.w800),
                   ),
-                  if (isMe && auth.email != null)
-                    Text(auth.email!, style: TextStyle(fontSize: 12, color: Colors.grey.shade600)),
+                  if (isMe)
+                    TextButton.icon(
+                      onPressed: _busy ? null : _editName,
+                      icon: const Icon(Icons.badge_outlined, size: 16),
+                      label: const Text('Edit name'),
+                    ),
                   const SizedBox(height: 8),
                   Text(
                     _bio.isEmpty ? (isMe ? 'Add a short bio.' : 'No bio yet.') : _bio,
